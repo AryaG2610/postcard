@@ -3,8 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ComposableMap, Geographies, Geography, Line, Marker, ZoomableGroup } from 'react-simple-maps';
 import worldMap from 'world-atlas/land-110m.json';
 import SupabaseSync from './sync/SupabaseSync.jsx';
-import { removeLocalPhoto, restoreLocalPhotoUrls, saveLocalPhoto } from './sync/photoCache.js';
-import { PHOTO_MIME_TYPES } from './sync/photoStorage.js';
+import { readNotebookForUser, removeLegacyPhotoData, writeNotebookForUser } from './sync/notebook.js';
 import './styles.css';
 
 const STATUSES = [['dreaming', 'Dreaming'], ['planning', 'Planning'], ['booked', 'Booked'], ['been', 'Been there']];
@@ -22,28 +21,28 @@ const CORE_STARTER = [
     spots: ['Conch Bar Caves, Middle Caicos','Indian Cave and its sinkhole skylights','Mudjin Harbour cliffs and Dragon Cay','Crossing Place Trail to the Juniper Hole sea cave','Bambarra Beach','Flamingo Pond Overlook','Kayak Bottle Creek Lagoon in East Bay Islands National Park','Wade’s Green Plantation ruins, North Caicos','Grand Turk: Front and Duke Streets, National Museum, lighthouse'],
     days: ['Day 1 · Land in Providenciales, take the ferry to North Caicos (book ahead)','Day 2 · North Caicos: Wade’s Green ruins, Cottage Pond, Horsestable Beach','Day 3 · Kayak Bottle Creek, then Flamingo Pond','Day 4 · Middle Caicos: Conch Bar Caves, Indian Cave, Bambarra Beach','Day 5 · Mudjin Harbour and the Crossing Place Trail'],
     tiers: 'PPPPMLLLLLMP', wx: 'GGGGOORRRROG', when: 'November or May. Both are value months with decent weather.', note: '',
-    route: [], photos: []
+    route: []
   },
   {
     id: 'moorea', name: 'Moorea', region: 'French Polynesia', type: 'place',
     lat: -17.53, lon: -149.83, status: 'dreaming', tags: ['sea','hike','food'],
     spots: ['Belvedere Lookout over Opunohu and Cook’s Bay','Te Fare Natura ecomuseum','Pineapple fields in Opunohu Valley','Kayak Cook’s Bay and picnic on a motu','Temae Beach: free public beach, snorkel the reef','Hike Magic Mountain','Afareaitu waterfalls hike','Poisson cru lunch in Ha’apiti'],
     days: ['Day 1 · Arrive from Tahiti, Cook’s Bay and the Rotui juice factory','Day 2 · Opunohu Valley: marae, ecomuseum, pineapple fields, Belvedere Lookout','Day 3 · Snorkel Temae Beach, then the Afareaitu waterfalls','Day 4 · Magic Mountain hike, then Tipaniers beach'],
-    tiers: 'LLLLMMPPPMML', wx: 'RRROGGGGGGOR', when: 'May or June. Dry-season weather without July to September prices.', note: '', route: [], photos: []
+    tiers: 'LLLLMMPPPMML', wx: 'RRROGGGGGGOR', when: 'May or June. Dry-season weather without July to September prices.', note: '', route: []
   },
   {
     id: 'hawaii', name: 'Hawaiʻi (Big Island)', region: 'Hawaii, USA', type: 'place',
     lat: 19.6, lon: -155.5, status: 'dreaming', tags: ['sea','hike','food','culture'],
     spots: ['Hawaiʻi Volcanoes National Park','South Kona coffee farm tour','Snorkel Kealakekua Bay','Puʻuhonua o Hōnaunau National Historical Park','Punaluʻu Black Sand Beach','Hilo farmers market','Rainbow Falls, Hilo','Akaka Falls','Pololū Valley Lookout','Manta ray night snorkel'],
     days: ['Day 1 · Land in Kona, visit a South Kona coffee farm','Day 2 · Snorkel Kealakekua Bay, Puʻuhonua o Hōnaunau, then a manta ray night snorkel','Day 3 · Drive south past Punaluʻu Black Sand Beach to Volcano','Day 4 · Hawaiʻi Volcanoes National Park','Day 5 · Hilo: farmers market, Rainbow Falls, Akaka Falls'],
-    tiers: 'MLPMLPPPLLLP', wx: 'OOOOGGGGGGOO', when: 'May, or September to early November. Avoid mid-December to early January.', note: '', route: [], photos: []
+    tiers: 'MLPMLPPPLLLP', wx: 'OOOOGGGGGGOO', when: 'May, or September to early November. Avoid mid-December to early January.', note: '', route: []
   },
   {
     id: 'channel', name: 'Channel Islands', region: 'California, USA', type: 'place',
     lat: 34, lon: -119.75, status: 'dreaming', tags: ['sea','hike'],
     spots: ['Island Packers ferry to Scorpion Anchorage, Santa Cruz Island','Cavern Point Loop','Scorpion Ranch historic site','Smuggler’s Cove hike','Potato Harbor Overlook at sunset','Kayak the sea caves to Painted Cave','Snorkel the kelp forest','Look for island foxes on a sunrise walk'],
     days: ['Day 1 · Ferry to Scorpion Anchorage, set up camp, Cavern Point Loop','Day 2 · Smuggler’s Cove hike or kayak to Painted Cave','Day 3 · Sunrise walk for island foxes, then ferry back'],
-    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: 'September or October. Fewer visitors and the clearest skies.', note: '', route: [], photos: []
+    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: 'September or October. Fewer visitors and the clearest skies.', note: '', route: []
   },
   {
     id: 'pch', name: 'Pacific Coast Highway', region: 'California, USA', type: 'road',
@@ -52,13 +51,13 @@ const CORE_STARTER = [
     routeNames: ['San Francisco','Half Moon Bay','Santa Cruz','Monterey','Big Sur','McWay Falls','Piedras Blancas','Morro Bay','Santa Barbara','Los Angeles'],
     spots: ['Half Moon Bay State Beach','Año Nuevo State Park elephant seals','Natural Bridges, Santa Cruz','Monterey Bay Aquarium','Point Lobos','Bixby Creek Bridge','Pfeiffer Beach','McWay Falls','Hearst Castle','Morro Bay','Santa Barbara Mission'],
     days: ['Day 1 · San Francisco to Santa Cruz via Half Moon Bay','Day 2 · Elkhorn Slough, Monterey Bay Aquarium, sleep in Carmel','Day 3 · Point Lobos, Bixby Bridge, Pfeiffer Beach and McWay Falls','Day 4 · Piedras Blancas seals, Hearst Castle, sleep in Cambria','Day 5 · Estero Bluffs and Morro Bay, finish in Los Angeles'],
-    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: 'September or October. Fewer tourists and the clearest skies.', note: '', routePhotos: [], photos: []
+    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: 'September or October. Fewer tourists and the clearest skies.', note: ''
   }
 ];
 
 const blankDestination = (id, name, region, lat, lon, tags = [], type = 'place') => ({
   id, name, region, type, lat, lon, status: 'dreaming', tags, spots: [], days: [],
-  tiers: '', wx: '', when: '', note: '', sourceLinks: [], route: type === 'road' ? [[lat, lon]] : [], photos: []
+  tiers: '', wx: '', when: '', note: '', sourceLinks: [], route: type === 'road' ? [[lat, lon]] : []
 });
 
 const ADDITIONAL_STARTER = [
@@ -456,8 +455,11 @@ ADDITIONAL_STARTER.forEach((destination) => {
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const coords = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
 const emptySpot = (text) => ({ text, done: false });
-const normalized = (item) => ({ ...item, spots: (item.spots || []).map((s) => typeof s === 'string' ? emptySpot(s) : s), days: item.days || [], food: (Array.isArray(item.food) ? item.food : typeof item.food === 'string' && item.food.trim() ? [item.food] : []).map((entry) => typeof entry === 'string' ? emptySpot(entry) : { ...entry, text: entry.text || entry.name || '', done: Boolean(entry.done) }), photos: item.photos || [], tiers: item.tiers || '', wx: item.seasonProfile?.weatherPattern || item.wx || '', seasonProfile: item.seasonProfile || null, sourceLinks: item.sourceLinks || [], sourceGuidance: item.sourceGuidance || null });
-const isRenderableDestination = (item) => item && typeof item.name === 'string' && item.name.trim().length > 0;
+const normalized = (item) => {
+  const destination = { ...item };
+  delete destination.photos;
+  return { ...destination, spots: (item.spots || []).map((s) => typeof s === 'string' ? emptySpot(s) : s), days: item.days || [], food: (Array.isArray(item.food) ? item.food : typeof item.food === 'string' && item.food.trim() ? [item.food] : []).map((entry) => typeof entry === 'string' ? emptySpot(entry) : { ...entry, text: entry.text || entry.name || '', done: Boolean(entry.done) }), tiers: item.tiers || '', wx: item.seasonProfile?.weatherPattern || item.wx || '', seasonProfile: item.seasonProfile || null, sourceLinks: item.sourceLinks || [], sourceGuidance: item.sourceGuidance || null };
+};
 const searchName = (value) => String(value || '').toLowerCase().normalize('NFKD').replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
 const nominatimUrl = (query) => `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`;
 const geocodeLabel = (result) => result.display_name || result.name || 'Unnamed place';
@@ -485,33 +487,9 @@ const budgetSummary = (destination) => {
 };
 const loadDestinations = () => {
   try {
-    const stored = JSON.parse(localStorage.getItem('off-the-postcard-v2'))?.dests;
-    if (!Array.isArray(stored)) return STARTER.map(normalized);
-    const validStored = stored.filter(isRenderableDestination);
-    const starterById = new Map(STARTER.map((item) => [item.id, item]));
-    const mergeMissing = (item) => {
-      const starter = starterById.get(item.id);
-      if (!starter) return normalized(item);
-      const current = normalized(item);
-      return normalized({
-        ...starter,
-        ...current,
-        spots: current.spots.length ? current.spots : starter.spots,
-        days: current.days.length ? current.days : starter.days,
-        tiers: current.tiers || starter.tiers,
-        wx: current.wx || starter.wx,
-        when: current.when || starter.when,
-        note: current.note || starter.note,
-        sourceLinks: current.sourceLinks?.length ? current.sourceLinks : starter.sourceLinks,
-        sourceGuidance: current.sourceGuidance?.version === 2 ? current.sourceGuidance : starter.sourceGuidance,
-        seasonProfile: current.seasonProfile?.monthLevelSupported ? current.seasonProfile : starter.seasonProfile,
-        tags: current.tags?.length ? current.tags : starter.tags
-      });
-    };
-    const storedIds = new Set(validStored.map((item) => item.id));
-    return [...validStored.map(mergeMissing), ...STARTER.filter((item) => !storedIds.has(item.id)).map(normalized)];
+    return readNotebookForUser(null, STARTER, normalized).destinations;
   } catch {
-    return STARTER.map(normalized);
+    return [];
   }
 };
 
@@ -542,6 +520,10 @@ function MapView({ destinations, selectedId, onSelect, addMode = false, route, s
 
 function App() {
   const [destinations, setDestinations] = useState(loadDestinations);
+  const destinationsRef = useRef(destinations);
+  const notebookOwner = useRef(null);
+  const notebookSnapshot = useRef(null);
+  destinationsRef.current = destinations;
   const [cloudReady, setCloudReady] = useState(false);
   const [accountState, setAccountState] = useState(null);
   const [mobileSection, setMobileSection] = useState('map');
@@ -559,32 +541,32 @@ function App() {
   const [coordinateErrors, setCoordinateErrors] = useState({});
   const geocodeAbort = useRef(null);
   const [theme, setTheme] = useState(() => localStorage.getItem('off-the-postcard-theme') || 'light');
-  const fileInput = useRef(null);
   const selected = destinations.find((d) => d.id === selectedId);
 
-  useEffect(() => { localStorage.setItem('off-the-postcard-v2', JSON.stringify({ dests: destinations })); }, [destinations]);
   useEffect(() => {
-    let active = true;
-    restoreLocalPhotoUrls(destinations).then((restored) => {
-      if (!active) return;
-      const restoredUrls = new Map(restored.flatMap((destination) => (destination.photos || [])
-        .filter((photo) => photo.localPhotoId && photo.url)
-        .map((photo) => [photo.localPhotoId, photo.url])));
-      setDestinations((current) => current.map((destination) => ({
-        ...destination,
-        photos: (destination.photos || []).map((photo) => restoredUrls.has(photo.localPhotoId)
-          ? { ...photo, url: restoredUrls.get(photo.localPhotoId) }
-          : photo)
-      })));
-    }).catch((error) => console.error('Could not restore locally saved photos.', error));
-    return () => { active = false; };
+    const snapshot = JSON.stringify(destinations);
+    if (notebookOwner.current && snapshot === notebookSnapshot.current) return;
+    writeNotebookForUser(notebookOwner.current, destinations);
+    notebookSnapshot.current = snapshot;
+  }, [destinations]);
+  useEffect(() => {
+    removeLegacyPhotoData().catch((error) => console.error('Could not remove legacy local photo data.', error));
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('off-the-postcard-theme', theme); }, [theme]);
-  const applyCloudDestinations = (items) => {
-    const retainedPhotoIds = new Set(items.flatMap((destination) => (destination.photos || []).map((photo) => photo.localPhotoId).filter(Boolean)));
-    destinations.flatMap((destination) => destination.photos || [])
-      .filter((photo) => photo.localPhotoId && !retainedPhotoIds.has(photo.localPhotoId))
-      .forEach((photo) => { void removeLocalPhoto(photo.localPhotoId).catch((error) => console.error('Could not remove a cloud-deleted local photo.', error)); });
+  const selectNotebookOwner = (userId) => {
+    const selectedNotebook = readNotebookForUser(userId, STARTER, normalized);
+    notebookOwner.current = userId;
+    notebookSnapshot.current = JSON.stringify(selectedNotebook.destinations);
+    destinationsRef.current = selectedNotebook.destinations;
+    setDestinations(selectedNotebook.destinations);
+    setSelectedId(selectedNotebook.destinations[0]?.id || null);
+    return selectedNotebook;
+  };
+  const applyCloudDestinations = (items, userId) => {
+    if (notebookOwner.current !== userId) return;
+    destinationsRef.current = items;
+    writeNotebookForUser(userId, items);
+    notebookSnapshot.current = JSON.stringify(items);
     setDestinations(items);
     setSelectedId((id) => items.some((item) => item.id === id) ? id : items[0]?.id || null);
   };
@@ -670,7 +652,7 @@ function App() {
     if (existing) { setSelectedId(existing.id); setMobileSection('trip'); setAddOpen(false); return; }
     const flightLink = { label: 'Google Flights search (live fares not shown)', url: `https://www.google.com/travel/flights?q=${encodeURIComponent(`flights to ${name}`)}` };
     const geocodeLink = { label: 'OpenStreetMap place result', url: selectedGeocode ? `https://www.openstreetmap.org/?mlat=${selectedGeocode.lat}&mlon=${selectedGeocode.lon}#map=12/${selectedGeocode.lat}/${selectedGeocode.lon}` : 'https://www.openstreetmap.org/' };
-    const next = normalized(known ? { ...clone({ ...known, id: known.id }), sourceLinks: [...(known.sourceLinks || []), flightLink] } : { id: `p${Date.now().toString(36)}`, name, region: addForm.region.trim(), type, lat, lon, status: 'dreaming', tags: type === 'road' ? ['road'] : [], spots: [], days: [], photos: [], route: type === 'road' ? [[lat, lon]] : [], note: 'Starter research is not available for this place yet. Add sources and planning notes as you research it.', sourceLinks: [geocodeLink, flightLink], sourceGuidance: { summary: 'Place identity and coordinates were selected from OpenStreetMap. Climate enrichment is being fetched from Open-Meteo when available.', caveat: 'No itinerary or destination claims were invented for this place.', url: weatherSource(lat, lon), sourceLabel: 'Open-Meteo weather source', sourceNote: 'Coordinate-based weather source; current conditions are not a travel forecast or fare estimate.' } });
+    const next = normalized(known ? { ...clone({ ...known, id: known.id }), sourceLinks: [...(known.sourceLinks || []), flightLink] } : { id: `p${Date.now().toString(36)}`, name, region: addForm.region.trim(), type, lat, lon, status: 'dreaming', tags: type === 'road' ? ['road'] : [], spots: [], days: [], route: type === 'road' ? [[lat, lon]] : [], note: 'Starter research is not available for this place yet. Add sources and planning notes as you research it.', sourceLinks: [geocodeLink, flightLink], sourceGuidance: { summary: 'Place identity and coordinates were selected from OpenStreetMap. Climate enrichment is being fetched from Open-Meteo when available.', caveat: 'No itinerary or destination claims were invented for this place.', url: weatherSource(lat, lon), sourceLabel: 'Open-Meteo weather source', sourceNote: 'Coordinate-based weather source; current conditions are not a travel forecast or fare estimate.' } });
     setDestinations((items) => [...items, next]); setSelectedId(next.id); setMobileSection('trip'); setAddOpen(false);
     setAddForm({ name: '', region: '', type: 'place', lat: '', lon: '', suggestionId: '' });
     setCoordinateErrors({});
@@ -696,31 +678,8 @@ function App() {
     const cycle = field === 'tiers' ? '-LMP' : '-GOR', chars = Array.from((selected[field] || '').padEnd(12, '-')).slice(0, 12);
     chars[index] = cycle[(cycle.indexOf(chars[index]) + 1) % cycle.length]; updateSelected({ [field]: chars.join('') });
   };
-  const addPhotos = (event) => {
-    const files = Array.from(event.target.files || []);
-    Promise.all(files.map(async (file) => {
-      if (!PHOTO_MIME_TYPES.includes(file.type.toLowerCase())) throw new Error(`${file.name} is not a supported image format. Use JPEG, PNG, WebP, GIF, HEIC, or HEIF.`);
-      if (file.size > 10 * 1024 * 1024) throw new Error(`${file.name} is larger than the 10 MB per-photo sync limit.`);
-      const id = `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2, 8)}`;
-      await saveLocalPhoto(id, file);
-      return { id, localPhotoId: id, url: URL.createObjectURL(file), name: file.name };
-    })).then((next) => updateSelected({ photos: [...(selected.photos || []), ...next] })).catch((error) => {
-      window.alert(`Photo was not added. ${error.message}`);
-    }).finally(() => { event.target.value = ''; });
-  };
-  const changeField = (field, value) => {
-    if (field === 'photos') {
-      const retained = new Set(value.map((photo) => photo.id));
-      (selected?.photos || []).filter((photo) => !retained.has(photo.id) && photo.localPhotoId).forEach((photo) => {
-        void removeLocalPhoto(photo.localPhotoId).catch((error) => console.error('Could not remove locally cached photo.', error));
-      });
-    }
-    updateSelected({ [field]: value });
-  };
+  const changeField = (field, value) => updateSelected({ [field]: value });
   const removeSelected = () => {
-    (selected?.photos || []).filter((photo) => photo.localPhotoId).forEach((photo) => {
-      void removeLocalPhoto(photo.localPhotoId).catch((error) => console.error('Could not remove locally cached photo.', error));
-    });
     const rest = destinations.filter((d) => d.id !== selectedId);
     setDestinations(rest);
     setSelectedId(rest[0]?.id || null);
@@ -729,7 +688,7 @@ function App() {
   return <div className={cloudReady ? 'wrap' : 'auth-shell'} data-mobile-section={mobileSection} onClickCapture={(event) => {
     if (event.target.closest?.('.row, .destination-marker')) setMobileSection('trip');
   }}>
-    <SupabaseSync destinations={destinations} onCloudApply={applyCloudDestinations} onReady={setCloudReady} onAccountState={setAccountState} />
+    <SupabaseSync destinations={destinations} onCloudApply={applyCloudDestinations} onNotebookOwnerChange={selectNotebookOwner} onReady={setCloudReady} onAccountState={setAccountState} />
     {cloudReady && <>
     <header className="mast">
       <div><p className="kicker">Field notebook for slow travel</p><h1>Postcard</h1><p className="thesis">Places I want to understand, not just visit.</p></div>
@@ -746,7 +705,7 @@ function App() {
     </div>}
     <section aria-label="World map"><div className="plate"><MapView destinations={destinations} selectedId={selectedId} onSelect={setSelectedId} /></div><div className="map-actions"><button className="btn sm" onClick={() => { setAddOpen(true); setCoordinateErrors({}); }}>＋ Add destination or trip</button></div>{addOpen && <form className="draft" onSubmit={createDraft}><label className="name-field">Name<input value={addForm.name} required autoFocus onKeyDown={onNameKeyDown} onChange={(e) => { setAddForm((form) => ({ ...form, name: e.target.value, suggestionId: '' })); setSelectedGeocode(null); setSuggestionIndex(-1); }} autoComplete="off" aria-controls="destination-suggestions" aria-activedescendant={suggestionIndex >= 0 ? `suggestion-${suggestions[suggestionIndex].item.place_id || suggestions[suggestionIndex].item.id}` : undefined} />{(suggestions.length > 0 || geocodeLoading || geocodeError) && <div className="suggestions" id="destination-suggestions" role="listbox" aria-label="OpenStreetMap and local destination suggestions">{geocodeLoading && <p className="suggestion-status">Searching OpenStreetMap…</p>}{geocodeError && <p className="suggestion-status error">{geocodeError}</p>}{suggestions.map((entry, index) => { const item = entry.item; const isGeocode = entry.kind === 'geocode'; const id = isGeocode ? item.place_id : item.id; return <button type="button" role="option" id={`suggestion-${id}`} aria-selected={index === suggestionIndex} className={index === suggestionIndex ? 'active' : ''} key={`${entry.kind}-${id}`} onMouseDown={(event) => event.preventDefault()} onClick={() => isGeocode ? chooseGeocode(item) : chooseSuggestion(item)}><strong>{isGeocode ? geocodeLabel(item) : item.name}</strong><span>{isGeocode ? `${geocodeRegion(item)} · OpenStreetMap` : `${item.region} · ${destinations.some((destination) => destination.id === item.id) ? 'Already in notebook — open its complete card' : 'Sourced starter data available'}`}</span></button>; })}<p className="suggestion-attribution">Search by OpenStreetMap Nominatim · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p></div>}{addForm.suggestionId && <small className="suggestion-note">Known destination selected. Add will open its complete sourced card instead of creating a duplicate.</small>}{selectedGeocode && <small className="suggestion-note">Coordinates selected from OpenStreetMap. Open-Meteo weather enrichment will run after adding.</small>}</label><label>Region<input value={addForm.region} onChange={(e) => setAddForm((form) => ({ ...form, region: e.target.value }))} /></label><label>Type<select value={addForm.type} onChange={(e) => setAddForm((form) => ({ ...form, type: e.target.value }))}><option value="place">Place</option><option value="road">Road trip</option></select></label><label>Latitude<input value={addForm.lat} onChange={(e) => { setAddForm((form) => ({ ...form, lat: e.target.value })); setCoordinateErrors((errors) => ({ ...errors, lat: '' })); }} type="number" step="any" min="-90" max="90" inputMode="decimal" aria-invalid={Boolean(coordinateErrors.lat)} aria-describedby={coordinateErrors.lat ? 'latitude-error' : undefined} />{coordinateErrors.lat && <small className="field-error" id="latitude-error">{coordinateErrors.lat}</small>}</label><label>Longitude<input value={addForm.lon} onChange={(e) => { setAddForm((form) => ({ ...form, lon: e.target.value })); setCoordinateErrors((errors) => ({ ...errors, lon: '' })); }} type="number" step="any" min="-180" max="180" inputMode="decimal" aria-invalid={Boolean(coordinateErrors.lon)} aria-describedby={coordinateErrors.lon ? 'longitude-error' : undefined} />{coordinateErrors.lon && <small className="field-error" id="longitude-error">{coordinateErrors.lon}</small>}</label><button className="btn sm" type="submit">{addForm.suggestionId && destinations.some((destination) => destination.id === addForm.suggestionId) ? 'Open destination card' : 'Add to notebook'}</button><button type="button" className="btn ghost sm" onClick={() => setAddOpen(false)}>Cancel</button></form>}</section>
     <div className={`grid ${selected ? 'has-selection' : ''}`}><nav className="index"><div className="index-heading"><h2>Places index</h2><button className="btn ghost sm filter-toggle" type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>Filters</button></div>{filtersOpen && <div className="filter-panel"><p className="flabel">Status</p><div className="chips">{[['all','All'],...STATUSES].map(([key,label]) => <button key={key} className="chip" aria-pressed={statusFilter === key} onClick={() => setStatusFilter(key)}>{key !== 'all' && <span className="dotc" style={{ '--c': `var(--${key})` }} />}{label} {key === 'all' ? destinations.length : destinations.filter((d) => d.status === key).length}</button>)}</div><p className="flabel">Type</p><div className="chips">{[['all','All types'],...MOODS].map(([key,label]) => <button key={key} className="chip" aria-pressed={moodFilter === key} onClick={() => setMoodFilter(key)}>{label} {key === 'all' ? destinations.length : destinations.filter((d) => d.tags.includes(key)).length}</button>)}</div></div>}<div className="index-list"><ul className="rows">{filtered.length ? filtered.map((d) => <li key={d.id}><button className="row" aria-current={d.id === selectedId} onClick={() => setSelectedId(d.id)}><span className="dotc" style={{ '--c': `var(--${d.status})` }} /><span><span className="nm">{d.name}</span><span className="rg">{d.region}{d.type === 'road' ? ' · road trip' : ''}</span></span><span className="pr">{d.spots.filter((s) => s.done).length}/{d.spots.length}</span></button></li>) : <li className="none">Nothing matches these filters.</li>}</ul></div></nav>
-      <main className="page">{selected ? <Destination d={selected} onField={changeField} onSpot={updateSelected} onAddSpot={addSpot} onAddDay={addDay} onCycle={cycleMonth} onPhotos={addPhotos} fileInput={fileInput} onRemove={removeSelected} /> : <p className="empty">No places yet. Use Add destination or trip to create your first one.</p>}</main>
+      <main className="page">{selected ? <Destination d={selected} onField={changeField} onSpot={updateSelected} onAddSpot={addSpot} onAddDay={addDay} onCycle={cycleMonth} onRemove={removeSelected} /> : <p className="empty">No places yet. Use Add destination or trip to create your first one.</p>}</main>
     </div>
     <nav className="mobile-nav" aria-label="Notebook sections">
       <button type="button" aria-pressed={mobileSection === 'map'} onClick={() => setMobileSection('map')}>Map</button>
@@ -822,7 +781,7 @@ function RoutePreview({ d }) {
   return <div className="route-preview"><MapView destinations={[]} selectedId={null} onSelect={() => {}} route={d.route} selectedStop={selectedStop} onStopSelect={setSelectedStop} /><div className="route-stop-detail"><strong>Stop {selectedStop + 1}: {stopName}</strong>{stopPoint && <span>{coords(stopPoint[0], stopPoint[1])}</span>}</div><div className="route-summary"><strong>{d.route?.length || 0} stops</strong><span>≈ {Math.round(distance).toLocaleString()} mi</span><span>≈ {formatDuration(routeTime(d.route))} driving time</span></div><p className="route-help">Click a numbered stop to see its name and coordinates. Distance and time are a key-free estimate based on straight-line segments at an average 48 mph. Actual roads, traffic, and stops will vary.</p></div>;
 }
 
-function Destination({ d, onField, onSpot, onAddSpot, onAddDay, onCycle, onPhotos, fileInput, onRemove }) {
+function Destination({ d, onField, onSpot, onAddSpot, onAddDay, onCycle, onRemove }) {
   const [confirm, setConfirm] = useState(false);
   const [editingRoute, setEditingRoute] = useState(false);
   useEffect(() => setConfirm(false), [d.id]);
@@ -830,7 +789,6 @@ function Destination({ d, onField, onSpot, onAddSpot, onAddDay, onCycle, onPhoto
   const destinationKind = d.type === 'road' ? 'road trip' : 'place';
   return <><header className="destination-header"><div><p className="eyebrow">{d.region} · {coords(d.lat, d.lon)}</p><h2><span className="hl">{d.name}</span></h2></div><div className="remove-control">{confirm ? <span className="remove-confirm">Remove this {destinationKind}? <button className="link danger" onClick={onRemove}>Yes, remove</button> <button className="link" onClick={() => setConfirm(false)}>Keep it</button></span> : <button className="link danger remove-action" type="button" aria-label={`Remove this ${destinationKind}`} title={`Remove this ${destinationKind}`} onClick={() => setConfirm(true)}>Remove this {destinationKind}</button>}</div></header>
     <div className="seg">{STATUSES.map(([key,label]) => <button key={key} className="st" style={{ '--c': `var(--${key})` }} aria-pressed={d.status === key} onClick={() => onField('status', key)}>{label}</button>)}</div>
-    <section><h3>Photos</h3><div className="photos">{(d.photos || []).map((photo) => <figure className="ph" key={photo.id}>{photo.url && <img src={photo.url} alt={`Photo of ${d.name}`} onError={(event) => { event.currentTarget.hidden = true; event.currentTarget.nextSibling.hidden = false; }} />}<div className="photo-unavailable" role="status" hidden={Boolean(photo.url)}>{photo.localOnly ? 'This older photo is unavailable. Re-add the image to sync it.' : 'Photo unavailable. Check your connection or re-add the image.'}</div><button className="x" onClick={() => onField('photos', d.photos.filter((p) => p.id !== photo.id))}>Remove</button></figure>)}<label className="addph" htmlFor="photo-input"><b>Add photos</b><span>Trips you took, or places that inspire you</span></label><input ref={fileInput} id="photo-input" className="sr" type="file" accept="image/*" multiple onChange={onPhotos} /></div></section>
     <section><h3>Places to visit <span className="cnt">{d.spots.filter((s) => s.done).length} of {d.spots.length}</span></h3>{d.spots.length ? <ul className="checks">{d.spots.map((spot, i) => <li key={`${spot.text}-${i}`}><label><input type="checkbox" checked={spot.done} onChange={(e) => onSpot({ spots: d.spots.map((s, index) => index === i ? { ...s, done: e.target.checked } : s) })} /><span>{spot.text}</span></label><button className="x" onClick={() => onSpot({ spots: d.spots.filter((_, index) => index !== i) })}>×</button></li>)}</ul> : <p className="empty-note">Nothing on the list yet.</p>}<form className="addrow" onSubmit={onAddSpot}><input name="spot" placeholder="Add a specific place" aria-label="Add a place to visit" /><button className="btn ghost sm">Add</button></form></section>
     <section><h3>Food <span className="cnt">{d.food.filter((item) => item.done).length} of {d.food.length}</span></h3><p className="food-help">Collect local dishes, food markets, restaurants, and culinary experiences to try.</p>{d.food.length ? <ul className="checks">{d.food.map((item, index) => <li key={`${item.text}-${index}`}><label><input type="checkbox" checked={item.done} onChange={(event) => onSpot({ food: d.food.map((entry, entryIndex) => entryIndex === index ? { ...entry, done: event.target.checked } : entry) })} /><span>{item.text}</span></label><button className="x" type="button" aria-label={`Remove food idea ${index + 1}`} onClick={() => onSpot({ food: d.food.filter((_, entryIndex) => entryIndex !== index) })}>×</button></li>)}</ul> : <p className="empty-note">No food ideas yet. Add your own as you research; recommendations are not prefilled without supporting source material.</p>}<form className="addrow" onSubmit={(event) => { event.preventDefault(); const input = event.currentTarget.elements.food; if (input.value.trim()) { onSpot({ food: [...d.food, emptySpot(input.value.trim())] }); input.value = ''; } }}><input name="food" placeholder="Add a dish, market, restaurant, or experience" aria-label="Add a food idea" /><button className="btn ghost sm">Add</button></form></section>
     {d.type === 'road' && <section><div className="route-section-heading"><h3>Route overview <span className="cnt">{d.route?.length || 0} stops</span></h3><button className="btn ghost sm" type="button" onClick={() => setEditingRoute((open) => !open)}>{editingRoute ? 'Close editor' : 'Edit route'}</button></div>{editingRoute && <RouteEditor d={d} onField={onField} onCancel={() => setEditingRoute(false)} onSaved={() => setEditingRoute(false)} />}<RoutePreview d={d} /></section>}

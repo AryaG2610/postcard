@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { destinationsEqual, mergeDestinations, planNotebookSync } from './reconcile.js';
+import { applyCloudSnapshot, destinationsEqual, hasNotebookChangedSince, mergeDestinations, planNotebookSync } from './reconcile.js';
 
 const local = [{ id: 'a', name: 'Local' }];
 const cloud = [{ id: 'a', name: 'Cloud' }];
@@ -21,6 +21,26 @@ test('preserves array order when comparing destinations', () => {
     [{ id: 'a', spots: ['First', 'Second'] }],
     [{ id: 'a', spots: ['Second', 'First'] }]
   ), false);
+});
+
+test('detects local notebook edits made while a sync request is in flight', () => {
+  const snapshot = [{ id: 'a', name: 'Local', spots: [] }];
+  const edited = [{ id: 'a', name: 'Local', spots: ['New note'] }];
+
+  assert.equal(hasNotebookChangedSince(snapshot, edited), true);
+  assert.equal(hasNotebookChangedSince(snapshot, snapshot), false);
+});
+
+test('updates the sync snapshot before applying cloud data to the UI', () => {
+  const localRef = { current: [{ id: 'old', name: 'Old notebook' }] };
+  const next = [{ id: 'next-trip', name: 'Updated notebook' }];
+  let observedDuringApply;
+
+  applyCloudSnapshot(localRef, (destinations, userId) => {
+    observedDuringApply = { destinations, userId, current: localRef.current };
+  }, next, 'user-1');
+
+  assert.deepEqual(observedDuringApply, { destinations: next, userId: 'user-1', current: next });
 });
 
 test('adopts a changed cloud notebook when local data matches the last sync', () => {
