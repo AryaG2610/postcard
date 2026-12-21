@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { destinationsEqual, mergeDestinations, planNotebookSync } from './reconcile.js';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { applyCloudSnapshot, destinationsEqual, hasNotebookChangedSince, mergeDestinations, planNotebookSync } from './reconcile.js';
 import { isValidUserId } from './identity.js';
-import { hasNotebookForUser } from './notebook.js';
-import { cloudNotebook, deleteUnreferencedNotebookPhotos, hydrateNotebookPhotos, retainLocalPhotoCache, uploadNotebookPhotos } from './photoStorage.js';
+import { withoutPhotoData } from './notebook.js';
 
 const TABLE = 'travel_notebooks';
 const BACKUP_KEY = 'off-the-postcard-sync-conflict-backups-v1';
@@ -15,14 +14,15 @@ const cloudSyncConfigured = Boolean(supabaseUrl && supabaseApiKey);
 
 function readBase(userId) {
   try {
-    return JSON.parse(localStorage.getItem(`off-the-postcard-sync-base-v1-${userId}`));
+    const base = JSON.parse(localStorage.getItem(`off-the-postcard-sync-base-v1-${userId}`));
+    return base ? { ...base, destinations: withoutPhotoData(base.destinations || []) } : null;
   } catch {
     return null;
   }
 }
 
 function writeBase(userId, row) {
-  const base = { updatedAt: row.updated_at, destinations: row.destinations };
+  const base = { updatedAt: row.updated_at, destinations: withoutPhotoData(row.destinations) };
   localStorage.setItem(`off-the-postcard-sync-base-v1-${userId}`, JSON.stringify(base));
   return base;
 }
@@ -33,7 +33,7 @@ function saveConflictBackup(userId, kind, destinations) {
     createdAt: new Date().toISOString(),
     userId,
     kind,
-    destinations
+    destinations: withoutPhotoData(destinations)
   }, ...prior];
   localStorage.setItem(BACKUP_KEY, JSON.stringify(backups));
 }
@@ -66,7 +66,9 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
     setConflictState(value);
   };
 
-  localRef.current = destinations;
+  useLayoutEffect(() => {
+    localRef.current = destinations;
+  }, [destinations]);
 
   const announce = (kind, text) => {
     setMessageKind(kind);
@@ -103,14 +105,14 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
       .maybeSingle();
     if (error) throw error;
     if (data && !validDestinations(data.destinations)) throw new Error('The saved cloud notebook has an invalid data format. Your local notebook was left unchanged.');
-    return data ? { ...data, destinations: await hydrateNotebookPhotos(client, data.destinations) } : data;
+    return data ? { ...data, destinations: withoutPhotoData(data.destinations) } : data;
   };
 
   const saveRemote = async (userId, nextDestinations, expectedUpdatedAt) => {
     if (!expectedUpdatedAt) {
       const { data, error } = await client
         .from(TABLE)
-        .insert({ user_id: userId, destinations: cloudNotebook(nextDestinations) })
+        .insert({ user_id: userId, destinations: withoutPhotoData(nextDestinations) })
         .select('user_id,destinations,updated_at')
         .single();
       if (error) throw error;
@@ -119,7 +121,7 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
 
     const { data, error } = await client
       .from(TABLE)
-      .update({ destinations: cloudNotebook(nextDestinations) })
+      .update({ destinations: withoutPhotoData(nextDestinations) })
       .eq('user_id', userId)
       .eq('updated_at', expectedUpdatedAt)
       .select('user_id,destinations,updated_at')
@@ -157,34 +159,39 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
     setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
     setConflict(null);
     try {
-      const local = localRef.current;
       const remote = await fetchRemote(userId);
       if (activeUserId.current !== userId) return;
+      const local = localRef.current;
       const base = readBase(userId);
       const plan = planNotebookSync({
         local,
         remote,
         base,
-        hasLocalNotebook: hasLocalNotebook.current || hasNotebookForUser(userId)
+        hasLocalNotebook: hasLocalNotebook.current
       });
 
       if (plan.action === 'current') {
-        onCloudApply(retainLocalPhotoCache(local, remote.destinations), userId);
+        applyCloudSnapshot(localRef, onCloudApply, remote.destinations, userId);
         markSynced();
       } else if (plan.action === 'adopt') {
         writeBase(userId, remote);
-        onCloudApply(retainLocalPhotoCache(local, remote.destinations), userId);
+        applyCloudSnapshot(localRef, onCloudApply, remote.destinations, userId);
         hasLocalNotebook.current = true;
         markSynced();
       } else if (plan.action === 'upload') {
         let saved;
-        const { destinations: prepared, localOnlyCount } = await uploadNotebookPhotos(client, userId, local);
+        const prepared = withoutPhotoData(local);
         if (activeUserId.current !== userId) return;
+        if (hasNotebookChangedSince(local, localRef.current)) {
+          pendingSyncUser.current = user;
+          return;
+        }
         try {
           saved = await saveRemote(userId, prepared, plan.expectedUpdatedAt);
         } catch (error) {
           if (error.code !== '23505') throw error;
           const currentRemote = await fetchRemote(userId);
+          if (activeUserId.current !== userId) return;
           setConflict({ local, remote: currentRemote });
           announce('conflict', 'A cloud copy appeared at the same time. Choose how to keep both versions safe.');
           onReady(true);
@@ -193,23 +200,20 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
         if (activeUserId.current !== userId) return;
         if (!saved) {
           const currentRemote = await fetchRemote(userId);
+          if (activeUserId.current !== userId) return;
           setConflict({ local, remote: currentRemote });
           announce('conflict', 'The cloud notebook changed on another device. Choose how to resolve the conflict.');
           onReady(true);
           return;
         }
         writeBase(userId, saved);
-        onCloudApply(prepared, userId);
         hasLocalNotebook.current = true;
-        let cleanupWarning = '';
-        try {
-          await deleteUnreferencedNotebookPhotos(client, userId, prepared);
-        } catch (error) {
-          cleanupWarning = ` Notebook synced, but old photo cleanup failed and removed files may remain in private storage. ${error.message}`;
+        if (hasNotebookChangedSince(local, localRef.current)) {
+          pendingSyncUser.current = user;
+          return;
         }
-        if (cleanupWarning) announce('error', cleanupWarning.trim());
-        else if (localOnlyCount) announce('info', `Notebook updated. ${localOnlyCount} older photo${localOnlyCount === 1 ? '' : 's'} could not be uploaded; re-add those images to sync them.`);
-        else markSynced();
+        applyCloudSnapshot(localRef, onCloudApply, prepared, userId);
+        markSynced();
       } else {
         setConflict({ local, remote });
         announce('conflict', 'This device and the cloud both changed. Choose how to resolve the conflict.');
@@ -356,9 +360,8 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
       if (choice === 'cloud') {
         saveConflictBackup(session.user.id, 'local-before-use-cloud', currentLocal);
         writeBase(session.user.id, remote);
-        const hydrated = await hydrateNotebookPhotos(client, remote.destinations);
         if (activeUserId.current !== session.user.id) return;
-        onCloudApply(retainLocalPhotoCache(localRef.current, hydrated), session.user.id);
+        applyCloudSnapshot(localRef, onCloudApply, remote.destinations, session.user.id);
         hasLocalNotebook.current = true;
         setConflict(null);
         announce('success', 'Loaded the cloud notebook. This device’s prior copy is saved as a local conflict backup.');
@@ -374,7 +377,7 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
         next = currentLocal;
       }
 
-      const { destinations: prepared, localOnlyCount } = await uploadNotebookPhotos(client, session.user.id, next);
+      const prepared = withoutPhotoData(next);
       if (activeUserId.current !== session.user.id) return;
       const saved = await saveRemote(session.user.id, prepared, remote.updated_at);
       if (activeUserId.current !== session.user.id) return;
@@ -386,20 +389,14 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
       }
       writeBase(session.user.id, saved);
       const localChangedDuringResolution = !destinationsEqual(localRef.current, currentLocal);
-      if (!localChangedDuringResolution) onCloudApply(prepared, session.user.id);
+      if (!localChangedDuringResolution) applyCloudSnapshot(localRef, onCloudApply, prepared, session.user.id);
       hasLocalNotebook.current = true;
-      let cleanupWarning = '';
-      try {
-        await deleteUnreferencedNotebookPhotos(client, session.user.id, prepared);
-      } catch (error) {
-        cleanupWarning = ` Notebook saved, but old photo cleanup failed and removed files may remain in private storage. ${error.message}`;
-      }
       setConflict(null);
-      announce(cleanupWarning ? 'error' : 'success', `${localChangedDuringResolution
+      announce('success', `${localChangedDuringResolution
         ? 'The chosen copy was saved. Newer edits made during resolution remain local and will sync next.'
         : choice === 'merge'
           ? 'Merged distinct destinations. Cloud versions are saved in a local conflict backup; matching IDs kept this device’s version.'
-          : 'Kept this device’s notebook. The prior cloud copy is saved as a local conflict backup.'}${localOnlyCount ? ` ${localOnlyCount} older photo${localOnlyCount === 1 ? '' : 's'} could not be uploaded; re-add those images to sync them.` : ''}${cleanupWarning}`);
+          : 'Kept this device’s notebook. The prior cloud copy is saved as a local conflict backup.'}`);
     } catch (error) {
       announce('error', `Conflict resolution failed; neither copy was discarded. ${error.message}`);
     } finally {

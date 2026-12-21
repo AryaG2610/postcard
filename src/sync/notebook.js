@@ -1,11 +1,15 @@
 const NOTEBOOK_KEY = 'off-the-postcard-v2';
+const PHOTO_DATABASE = 'postcard-photo-cache';
+const SYNC_BASE_PREFIX = 'off-the-postcard-sync-base-v1-';
+const CONFLICT_BACKUPS_KEY = 'off-the-postcard-sync-conflict-backups-v1';
+const PHOTO_CLEANUP_KEY = 'off-the-postcard-photo-removal-v1';
 
 export function notebookStorageKey(userId) {
   return userId ? `${NOTEBOOK_KEY}-user-${userId}` : NOTEBOOK_KEY;
 }
 
-export function hasNotebookForUser(userId, storage = localStorage) {
-  return storage.getItem(notebookStorageKey(userId)) !== null;
+export function withoutPhotoData(destinations) {
+  return destinations.map(({ photos, ...destination }) => destination);
 }
 
 export function readNotebookForUser(userId, starter, normalize, storage = localStorage) {
@@ -14,13 +18,45 @@ export function readNotebookForUser(userId, starter, normalize, storage = localS
 
   const stored = JSON.parse(raw)?.dests;
   return {
-    destinations: loadNotebookDestinations(stored, starter, normalize),
+    destinations: loadNotebookDestinations(stored, starter, (item) => normalize(withoutPhotoData([item])[0])),
     hasStoredNotebook: true
   };
 }
 
 export function writeNotebookForUser(userId, destinations, storage = localStorage) {
-  storage.setItem(notebookStorageKey(userId), JSON.stringify({ dests: destinations }));
+  storage.setItem(notebookStorageKey(userId), JSON.stringify({ dests: withoutPhotoData(destinations) }));
+}
+
+export async function removeLegacyPhotoData(storage = globalThis.localStorage, indexedDBApi = globalThis.indexedDB) {
+  if (storage.getItem(PHOTO_CLEANUP_KEY) === 'done') return;
+  const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+    .filter((key) => key.startsWith(NOTEBOOK_KEY) || key.startsWith(SYNC_BASE_PREFIX) || key === CONFLICT_BACKUPS_KEY);
+
+  for (const key of keys) {
+    const value = JSON.parse(storage.getItem(key));
+    if (key.startsWith(NOTEBOOK_KEY) && Array.isArray(value?.dests)) {
+      storage.setItem(key, JSON.stringify({ ...value, dests: withoutPhotoData(value.dests) }));
+    } else if (key.startsWith(SYNC_BASE_PREFIX) && Array.isArray(value?.destinations)) {
+      storage.setItem(key, JSON.stringify({ ...value, destinations: withoutPhotoData(value.destinations) }));
+    } else if (key === CONFLICT_BACKUPS_KEY && Array.isArray(value)) {
+      storage.setItem(key, JSON.stringify(value.map((backup) => ({
+        ...backup,
+        ...(Array.isArray(backup?.destinations) ? { destinations: withoutPhotoData(backup.destinations) } : {})
+      }))));
+    }
+  }
+
+  if (!indexedDBApi) {
+    storage.setItem(PHOTO_CLEANUP_KEY, 'done');
+    return;
+  }
+  await new Promise((resolve, reject) => {
+    const request = indexedDBApi.deleteDatabase(PHOTO_DATABASE);
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error || new Error('Could not remove the legacy local photo cache.'));
+    request.onblocked = () => reject(new Error('Could not remove the legacy local photo cache because another app tab still has it open.'));
+  });
+  storage.setItem(PHOTO_CLEANUP_KEY, 'done');
 }
 
 export function loadNotebookDestinations(stored, starter, normalize) {
