@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { destinationsEqual, mergeDestinations, planNotebookSync } from './reconcile.js';
 import { isValidUserId } from './identity.js';
+import { hasNotebookForUser } from './notebook.js';
 import { cloudNotebook, deleteUnreferencedNotebookPhotos, hydrateNotebookPhotos, retainLocalPhotoCache, uploadNotebookPhotos } from './photoStorage.js';
 
 const TABLE = 'travel_notebooks';
@@ -41,11 +42,13 @@ function validDestinations(value) {
   return Array.isArray(value) && value.every((item) => item && typeof item.id === 'string' && typeof item.name === 'string');
 }
 
-export default function SupabaseSync({ destinations, onCloudApply, onReady, onAccountState }) {
+export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwnerChange, onReady, onAccountState }) {
   const [client, setClient] = useState(null);
   const localRef = useRef(destinations);
   const syncLock = useRef(false);
-  const pendingSync = useRef(false);
+  const pendingSyncUser = useRef(null);
+  const activeUserId = useRef(null);
+  const hasLocalNotebook = useRef(false);
   const conflictRef = useRef(null);
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(!cloudSyncConfigured);
@@ -132,8 +135,21 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
       announce('error', 'Cloud sync could not identify your signed-in account. Sign out and sign in again; your local notebook is safe.');
       return;
     }
+    if (activeUserId.current !== userId) {
+      onReady(false);
+      try {
+        const selected = onNotebookOwnerChange(userId);
+        activeUserId.current = userId;
+        hasLocalNotebook.current = selected.hasStoredNotebook;
+        localRef.current = selected.destinations;
+      } catch (error) {
+        announce('error', `Could not load this account’s local notebook. ${error.message}`);
+        onReady(true);
+        return;
+      }
+    }
     if (syncLock.current) {
-      pendingSync.current = true;
+      pendingSyncUser.current = user;
       return;
     }
     syncLock.current = true;
@@ -143,19 +159,27 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
     try {
       const local = localRef.current;
       const remote = await fetchRemote(userId);
+      if (activeUserId.current !== userId) return;
       const base = readBase(userId);
-      const plan = planNotebookSync({ local, remote, base });
+      const plan = planNotebookSync({
+        local,
+        remote,
+        base,
+        hasLocalNotebook: hasLocalNotebook.current || hasNotebookForUser(userId)
+      });
 
       if (plan.action === 'current') {
-        onCloudApply(retainLocalPhotoCache(local, remote.destinations));
+        onCloudApply(retainLocalPhotoCache(local, remote.destinations), userId);
         markSynced();
       } else if (plan.action === 'adopt') {
         writeBase(userId, remote);
-        onCloudApply(retainLocalPhotoCache(local, remote.destinations));
+        onCloudApply(retainLocalPhotoCache(local, remote.destinations), userId);
+        hasLocalNotebook.current = true;
         markSynced();
       } else if (plan.action === 'upload') {
         let saved;
         const { destinations: prepared, localOnlyCount } = await uploadNotebookPhotos(client, userId, local);
+        if (activeUserId.current !== userId) return;
         try {
           saved = await saveRemote(userId, prepared, plan.expectedUpdatedAt);
         } catch (error) {
@@ -166,6 +190,7 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
           onReady(true);
           return;
         }
+        if (activeUserId.current !== userId) return;
         if (!saved) {
           const currentRemote = await fetchRemote(userId);
           setConflict({ local, remote: currentRemote });
@@ -174,7 +199,8 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
           return;
         }
         writeBase(userId, saved);
-        onCloudApply(prepared);
+        onCloudApply(prepared, userId);
+        hasLocalNotebook.current = true;
         let cleanupWarning = '';
         try {
           await deleteUnreferencedNotebookPhotos(client, userId, prepared);
@@ -190,16 +216,17 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
       }
       onReady(true);
     } catch (error) {
+      if (activeUserId.current !== userId) return;
       announce('error', `Cloud sync failed; your local notebook is safe. ${error.message || 'Check your connection and Supabase setup.'}`);
       onReady(true);
     } finally {
       syncLock.current = false;
       setBusy(false);
-      if (pendingSync.current && !conflictRef.current) {
-        pendingSync.current = false;
-        window.setTimeout(() => void syncNow(user), 0);
+      const nextUser = pendingSyncUser.current;
+      pendingSyncUser.current = null;
+      if (nextUser && !conflictRef.current && activeUserId.current === nextUser.id) {
+        window.setTimeout(() => void syncNow(nextUser), 0);
       }
-      pendingSync.current = false;
     }
   };
 
@@ -212,14 +239,24 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
       setSession(data?.session || null);
       setAuthReady(true);
       if (data?.session) window.setTimeout(() => void syncNow(data.session.user), 0);
-      else onReady(false);
+      else {
+        activeUserId.current = null;
+        hasLocalNotebook.current = false;
+        onNotebookOwnerChange(null);
+        onReady(false);
+      }
     });
     const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'SIGNED_IN' && nextSession && activeUserId.current !== nextSession.user.id) onReady(false);
       setSession(nextSession);
       if (event === 'SIGNED_IN' && nextSession) {
         setAuthReady(true);
         window.setTimeout(() => void syncNow(nextSession.user), 0);
       } else if (event === 'SIGNED_OUT') {
+        activeUserId.current = null;
+        hasLocalNotebook.current = false;
+        pendingSyncUser.current = null;
+        onNotebookOwnerChange(null);
         setConflict(null);
         announce('info', 'Signed out. Your notebook remains saved on this device.');
         onReady(false);
@@ -319,7 +356,10 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
       if (choice === 'cloud') {
         saveConflictBackup(session.user.id, 'local-before-use-cloud', currentLocal);
         writeBase(session.user.id, remote);
-        onCloudApply(retainLocalPhotoCache(localRef.current, await hydrateNotebookPhotos(client, remote.destinations)));
+        const hydrated = await hydrateNotebookPhotos(client, remote.destinations);
+        if (activeUserId.current !== session.user.id) return;
+        onCloudApply(retainLocalPhotoCache(localRef.current, hydrated), session.user.id);
+        hasLocalNotebook.current = true;
         setConflict(null);
         announce('success', 'Loaded the cloud notebook. This device’s prior copy is saved as a local conflict backup.');
         return;
@@ -335,7 +375,9 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
       }
 
       const { destinations: prepared, localOnlyCount } = await uploadNotebookPhotos(client, session.user.id, next);
+      if (activeUserId.current !== session.user.id) return;
       const saved = await saveRemote(session.user.id, prepared, remote.updated_at);
+      if (activeUserId.current !== session.user.id) return;
       if (!saved) {
         const latest = await fetchRemote(session.user.id);
         setConflict({ local: localRef.current, remote: latest });
@@ -344,7 +386,8 @@ export default function SupabaseSync({ destinations, onCloudApply, onReady, onAc
       }
       writeBase(session.user.id, saved);
       const localChangedDuringResolution = !destinationsEqual(localRef.current, currentLocal);
-      if (!localChangedDuringResolution) onCloudApply(prepared);
+      if (!localChangedDuringResolution) onCloudApply(prepared, session.user.id);
+      hasLocalNotebook.current = true;
       let cleanupWarning = '';
       try {
         await deleteUnreferencedNotebookPhotos(client, session.user.id, prepared);

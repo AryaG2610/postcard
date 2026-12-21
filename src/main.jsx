@@ -5,6 +5,7 @@ import worldMap from 'world-atlas/land-110m.json';
 import SupabaseSync from './sync/SupabaseSync.jsx';
 import { removeLocalPhoto, restoreLocalPhotoUrls, saveLocalPhoto } from './sync/photoCache.js';
 import { PHOTO_MIME_TYPES } from './sync/photoStorage.js';
+import { readNotebookForUser, writeNotebookForUser } from './sync/notebook.js';
 import './styles.css';
 
 const STATUSES = [['dreaming', 'Dreaming'], ['planning', 'Planning'], ['booked', 'Booked'], ['been', 'Been there']];
@@ -457,7 +458,6 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const coords = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
 const emptySpot = (text) => ({ text, done: false });
 const normalized = (item) => ({ ...item, spots: (item.spots || []).map((s) => typeof s === 'string' ? emptySpot(s) : s), days: item.days || [], food: (Array.isArray(item.food) ? item.food : typeof item.food === 'string' && item.food.trim() ? [item.food] : []).map((entry) => typeof entry === 'string' ? emptySpot(entry) : { ...entry, text: entry.text || entry.name || '', done: Boolean(entry.done) }), photos: item.photos || [], tiers: item.tiers || '', wx: item.seasonProfile?.weatherPattern || item.wx || '', seasonProfile: item.seasonProfile || null, sourceLinks: item.sourceLinks || [], sourceGuidance: item.sourceGuidance || null });
-const isRenderableDestination = (item) => item && typeof item.name === 'string' && item.name.trim().length > 0;
 const searchName = (value) => String(value || '').toLowerCase().normalize('NFKD').replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
 const nominatimUrl = (query) => `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`;
 const geocodeLabel = (result) => result.display_name || result.name || 'Unnamed place';
@@ -485,33 +485,9 @@ const budgetSummary = (destination) => {
 };
 const loadDestinations = () => {
   try {
-    const stored = JSON.parse(localStorage.getItem('off-the-postcard-v2'))?.dests;
-    if (!Array.isArray(stored)) return STARTER.map(normalized);
-    const validStored = stored.filter(isRenderableDestination);
-    const starterById = new Map(STARTER.map((item) => [item.id, item]));
-    const mergeMissing = (item) => {
-      const starter = starterById.get(item.id);
-      if (!starter) return normalized(item);
-      const current = normalized(item);
-      return normalized({
-        ...starter,
-        ...current,
-        spots: current.spots.length ? current.spots : starter.spots,
-        days: current.days.length ? current.days : starter.days,
-        tiers: current.tiers || starter.tiers,
-        wx: current.wx || starter.wx,
-        when: current.when || starter.when,
-        note: current.note || starter.note,
-        sourceLinks: current.sourceLinks?.length ? current.sourceLinks : starter.sourceLinks,
-        sourceGuidance: current.sourceGuidance?.version === 2 ? current.sourceGuidance : starter.sourceGuidance,
-        seasonProfile: current.seasonProfile?.monthLevelSupported ? current.seasonProfile : starter.seasonProfile,
-        tags: current.tags?.length ? current.tags : starter.tags
-      });
-    };
-    const storedIds = new Set(validStored.map((item) => item.id));
-    return [...validStored.map(mergeMissing), ...STARTER.filter((item) => !storedIds.has(item.id)).map(normalized)];
+    return readNotebookForUser(null, STARTER, normalized).destinations;
   } catch {
-    return STARTER.map(normalized);
+    return [];
   }
 };
 
@@ -542,6 +518,10 @@ function MapView({ destinations, selectedId, onSelect, addMode = false, route, s
 
 function App() {
   const [destinations, setDestinations] = useState(loadDestinations);
+  const destinationsRef = useRef(destinations);
+  const notebookOwner = useRef(null);
+  const notebookSnapshot = useRef(null);
+  destinationsRef.current = destinations;
   const [cloudReady, setCloudReady] = useState(false);
   const [accountState, setAccountState] = useState(null);
   const [mobileSection, setMobileSection] = useState('map');
@@ -562,7 +542,12 @@ function App() {
   const fileInput = useRef(null);
   const selected = destinations.find((d) => d.id === selectedId);
 
-  useEffect(() => { localStorage.setItem('off-the-postcard-v2', JSON.stringify({ dests: destinations })); }, [destinations]);
+  useEffect(() => {
+    const snapshot = JSON.stringify(destinations);
+    if (notebookOwner.current && snapshot === notebookSnapshot.current) return;
+    writeNotebookForUser(notebookOwner.current, destinations);
+    notebookSnapshot.current = snapshot;
+  }, [destinations]);
   useEffect(() => {
     let active = true;
     restoreLocalPhotoUrls(destinations).then((restored) => {
@@ -580,11 +565,24 @@ function App() {
     return () => { active = false; };
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('off-the-postcard-theme', theme); }, [theme]);
-  const applyCloudDestinations = (items) => {
+  const selectNotebookOwner = (userId) => {
+    const selectedNotebook = readNotebookForUser(userId, STARTER, normalized);
+    notebookOwner.current = userId;
+    notebookSnapshot.current = JSON.stringify(selectedNotebook.destinations);
+    destinationsRef.current = selectedNotebook.destinations;
+    setDestinations(selectedNotebook.destinations);
+    setSelectedId(selectedNotebook.destinations[0]?.id || null);
+    return selectedNotebook;
+  };
+  const applyCloudDestinations = (items, userId) => {
+    if (notebookOwner.current !== userId) return;
     const retainedPhotoIds = new Set(items.flatMap((destination) => (destination.photos || []).map((photo) => photo.localPhotoId).filter(Boolean)));
-    destinations.flatMap((destination) => destination.photos || [])
+    destinationsRef.current.flatMap((destination) => destination.photos || [])
       .filter((photo) => photo.localPhotoId && !retainedPhotoIds.has(photo.localPhotoId))
       .forEach((photo) => { void removeLocalPhoto(photo.localPhotoId).catch((error) => console.error('Could not remove a cloud-deleted local photo.', error)); });
+    destinationsRef.current = items;
+    writeNotebookForUser(userId, items);
+    notebookSnapshot.current = JSON.stringify(items);
     setDestinations(items);
     setSelectedId((id) => items.some((item) => item.id === id) ? id : items[0]?.id || null);
   };
@@ -729,7 +727,7 @@ function App() {
   return <div className={cloudReady ? 'wrap' : 'auth-shell'} data-mobile-section={mobileSection} onClickCapture={(event) => {
     if (event.target.closest?.('.row, .destination-marker')) setMobileSection('trip');
   }}>
-    <SupabaseSync destinations={destinations} onCloudApply={applyCloudDestinations} onReady={setCloudReady} onAccountState={setAccountState} />
+    <SupabaseSync destinations={destinations} onCloudApply={applyCloudDestinations} onNotebookOwnerChange={selectNotebookOwner} onReady={setCloudReady} onAccountState={setAccountState} />
     {cloudReady && <>
     <header className="mast">
       <div><p className="kicker">Field notebook for slow travel</p><h1>Postcard</h1><p className="thesis">Places I want to understand, not just visit.</p></div>

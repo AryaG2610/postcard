@@ -11,8 +11,9 @@ const canonicalize = (value, key = '') => {
 
 export const destinationsEqual = (left, right) => JSON.stringify(canonicalize(left)) === JSON.stringify(canonicalize(right));
 
-export function planNotebookSync({ local, remote, base }) {
+export function planNotebookSync({ local, remote, base, hasLocalNotebook = true }) {
   if (!remote) return { action: 'upload' };
+  if (!hasLocalNotebook) return { action: 'adopt', remote };
   if (destinationsEqual(local, remote.destinations)) return { action: 'adopt', remote };
   if (!base) return { action: 'conflict', remote };
 
