@@ -434,17 +434,17 @@ export default function SupabaseSync({ destinations, onCloudApply, onNotebookOwn
 
   if (!cloudSyncConfigured) return <section className="postcard-auth">
     <div className="postcard-auth-card">
-      <div className="postcard-auth-brand"><span className="postcard-mark" aria-hidden="true">P</span><p className="kicker">A field notebook for slow travel</p><h1>Postcard</h1><p>Keep the places you dream about, plan, and remember—together on every device.</p></div>
+      <div className="postcard-auth-brand"><img className="postcard-mark" src="/off-the-postcard.svg" alt="" /><p className="kicker">A field notebook for slow travel</p><h1>Postcard</h1><p>Keep the places you dream about, plan, and remember—together on every device.</p></div>
       <div className="postcard-auth-form"><p className="eyebrow">Almost there</p><h2>Cloud sync needs setup</h2><p>Add your Supabase project URL and publishable key to <code>.env.local</code>, apply <code>supabase/schema.sql</code>, then restart the app.</p></div>
     </div>
   </section>;
 
-  if (!authReady) return <section className="postcard-auth"><div className="postcard-auth-card"><div className="postcard-auth-brand"><span className="postcard-mark" aria-hidden="true">P</span><p className="kicker">A field notebook for slow travel</p><h1>Postcard</h1><p>Keep the places you dream about, plan, and remember—together on every device.</p></div><div className="postcard-auth-form"><p role="status">Restoring your account…</p></div></div></section>;
+  if (!authReady) return <section className="postcard-auth"><div className="postcard-auth-card"><div className="postcard-auth-brand"><img className="postcard-mark" src="/off-the-postcard.svg" alt="" /><p className="kicker">A field notebook for slow travel</p><h1>Postcard</h1><p>Keep the places you dream about, plan, and remember—together on every device.</p></div><div className="postcard-auth-form"><p role="status">Restoring your account…</p></div></div></section>;
 
   if (!session) return <section className="postcard-auth" aria-label="Sign in to Postcard">
     <div className="postcard-auth-card">
       <div className="postcard-auth-brand">
-        <span className="postcard-mark" aria-hidden="true">P</span>
+        <img className="postcard-mark" src="/off-the-postcard.svg" alt="" />
         <p className="kicker">A field notebook for slow travel</p>
         <h1>Postcard</h1>
         <p>Keep the places you dream about, plan, and remember—together on every device.</p>
