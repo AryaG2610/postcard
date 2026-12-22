@@ -74,6 +74,7 @@
   .draft{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
   .draft label{min-width:0;font-size:.72rem}
   .draft input,.draft select{min-height:44px}
+  .draft input,.draft select,.page input,.page select,.page textarea{font-size:16px}
   .draft>.btn{min-height:44px}
   .index{position:static;max-height:none;min-height:0;padding:12px;background:var(--slip);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--rule)}
   .index-heading{padding:0 0 8px;gap:8px;background:var(--slip)}
