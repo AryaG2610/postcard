@@ -18,77 +18,70 @@ const WEATHER_GLYPHS = { G: '☀', O: '☔', R: '☔', S: '❄' };
 const CORE_STARTER = [
   {
     id: 'tci', name: 'Turks and Caicos', region: 'British Overseas Territory', type: 'place',
-    lat: 21.8, lon: -71.9, status: 'dreaming', tags: ['sea', 'hike'],
-    spots: ['Conch Bar Caves, Middle Caicos','Indian Cave and its sinkhole skylights','Mudjin Harbour cliffs and Dragon Cay','Crossing Place Trail to the Juniper Hole sea cave','Bambarra Beach','Flamingo Pond Overlook','Kayak Bottle Creek Lagoon in East Bay Islands National Park','Wade’s Green Plantation ruins, North Caicos','Grand Turk: Front and Duke Streets, National Museum, lighthouse'],
-    days: ['Day 1 · Land in Providenciales, take the ferry to North Caicos (book ahead)','Day 2 · North Caicos: Wade’s Green ruins, Cottage Pond, Horsestable Beach','Day 3 · Kayak Bottle Creek, then Flamingo Pond','Day 4 · Middle Caicos: Conch Bar Caves, Indian Cave, Bambarra Beach','Day 5 · Mudjin Harbour and the Crossing Place Trail'],
-    tiers: 'PPPPMLLLLLMP', wx: 'GGGGOORRRROG', when: 'November or May. Both are value months with decent weather.', note: '',
+    lat: 21.8, lon: -71.9, status: 'dreaming', tags: [],
+    spots: [], days: [],
+    tiers: 'PPPPMLLLLLMP', wx: 'GGGGOORRRROG', when: '', note: '',
     route: []
   },
   {
     id: 'moorea', name: 'Moorea', region: 'French Polynesia', type: 'place',
-    lat: -17.53, lon: -149.83, status: 'dreaming', tags: ['sea','hike','food'],
-    spots: ['Belvedere Lookout over Opunohu and Cook’s Bay','Te Fare Natura ecomuseum','Pineapple fields in Opunohu Valley','Kayak Cook’s Bay and picnic on a motu','Temae Beach: free public beach, snorkel the reef','Hike Magic Mountain','Afareaitu waterfalls hike','Poisson cru lunch in Ha’apiti'],
-    days: ['Day 1 · Arrive from Tahiti, Cook’s Bay and the Rotui juice factory','Day 2 · Opunohu Valley: marae, ecomuseum, pineapple fields, Belvedere Lookout','Day 3 · Snorkel Temae Beach, then the Afareaitu waterfalls','Day 4 · Magic Mountain hike, then Tipaniers beach'],
-    tiers: 'LLLLMMPPPMML', wx: 'RRROGGGGGGOR', when: 'May or June. Dry-season weather without July to September prices.', note: '', route: []
+    lat: -17.53, lon: -149.83, status: 'dreaming', tags: [],
+    spots: [], days: [],
+    tiers: 'LLLLMMPPPMML', wx: 'RRROGGGGGGOR', when: '', note: '', route: []
   },
   {
     id: 'hawaii', name: 'Hawaiʻi (Big Island)', region: 'Hawaii, USA', type: 'place',
-    lat: 19.6, lon: -155.5, status: 'dreaming', tags: ['sea','hike','food','culture'],
-    spots: ['Hawaiʻi Volcanoes National Park','South Kona coffee farm tour','Snorkel Kealakekua Bay','Puʻuhonua o Hōnaunau National Historical Park','Punaluʻu Black Sand Beach','Hilo farmers market','Rainbow Falls, Hilo','Akaka Falls','Pololū Valley Lookout','Manta ray night snorkel'],
-    days: ['Day 1 · Land in Kona, visit a South Kona coffee farm','Day 2 · Snorkel Kealakekua Bay, Puʻuhonua o Hōnaunau, then a manta ray night snorkel','Day 3 · Drive south past Punaluʻu Black Sand Beach to Volcano','Day 4 · Hawaiʻi Volcanoes National Park','Day 5 · Hilo: farmers market, Rainbow Falls, Akaka Falls'],
-    tiers: 'MLPMLPPPLLLP', wx: 'OOOOGGGGGGOO', when: 'May, or September to early November. Avoid mid-December to early January.', note: '', route: []
+    lat: 19.6, lon: -155.5, status: 'dreaming', tags: [],
+    spots: [], days: [],
+    tiers: 'MLPMLPPPLLLP', wx: 'OOOOGGGGGGOO', when: '', note: '', route: []
   },
   {
     id: 'channel', name: 'Channel Islands', region: 'California, USA', type: 'place',
-    lat: 34, lon: -119.75, status: 'dreaming', tags: ['sea','hike'],
-    spots: ['Island Packers ferry to Scorpion Anchorage, Santa Cruz Island','Cavern Point Loop','Scorpion Ranch historic site','Smuggler’s Cove hike','Potato Harbor Overlook at sunset','Kayak the sea caves to Painted Cave','Snorkel the kelp forest','Look for island foxes on a sunrise walk'],
-    days: ['Day 1 · Ferry to Scorpion Anchorage, set up camp, Cavern Point Loop','Day 2 · Smuggler’s Cove hike or kayak to Painted Cave','Day 3 · Sunrise walk for island foxes, then ferry back'],
-    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: 'September or October. Fewer visitors and the clearest skies.', note: '', route: []
+    lat: 34, lon: -119.75, status: 'dreaming', tags: [],
+    spots: [], days: [],
+    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: '', note: '', route: []
   },
   {
     id: 'pch', name: 'Pacific Coast Highway', region: 'California, USA', type: 'road',
-    lat: 36.37, lon: -121.9, status: 'dreaming', tags: ['road','hike','food'],
-    route: [[37.77,-122.42],[37.46,-122.43],[36.97,-122.03],[36.6,-121.89],[36.37,-121.9],[36.16,-121.67],[35.67,-121.28],[35.14,-120.64],[34.42,-119.7],[34.05,-118.24]],
-    routeNames: ['San Francisco','Half Moon Bay','Santa Cruz','Monterey','Big Sur','McWay Falls','Piedras Blancas','Morro Bay','Santa Barbara','Los Angeles'],
-    spots: ['Half Moon Bay State Beach','Año Nuevo State Park elephant seals','Natural Bridges, Santa Cruz','Monterey Bay Aquarium','Point Lobos','Bixby Creek Bridge','Pfeiffer Beach','McWay Falls','Hearst Castle','Morro Bay','Santa Barbara Mission'],
-    days: ['Day 1 · San Francisco to Santa Cruz via Half Moon Bay','Day 2 · Elkhorn Slough, Monterey Bay Aquarium, sleep in Carmel','Day 3 · Point Lobos, Bixby Bridge, Pfeiffer Beach and McWay Falls','Day 4 · Piedras Blancas seals, Hearst Castle, sleep in Cambria','Day 5 · Estero Bluffs and Morro Bay, finish in Los Angeles'],
-    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: 'September or October. Fewer tourists and the clearest skies.', note: ''
+    lat: 36.37, lon: -121.9, status: 'dreaming', tags: [],
+    route: [], routeNames: [], spots: [], days: [],
+    tiers: 'LLMMMPPPLLLL', wx: 'RRGGGOOOGGOR', when: '', note: ''
   }
 ];
 
-const blankDestination = (id, name, region, lat, lon, tags = [], type = 'place') => ({
-  id, name, region, type, lat, lon, status: 'dreaming', tags, spots: [], days: [],
-  tiers: '', wx: '', when: '', note: '', sourceLinks: [], route: type === 'road' ? [[lat, lon]] : []
+const blankDestination = (id, name, region, lat, lon) => ({
+  id, name, region, type: 'place', lat, lon, status: 'dreaming', tags: [], spots: [], days: [],
+  tiers: '', wx: '', when: '', note: '', sourceLinks: [], route: []
 });
 
 const ADDITIONAL_STARTER = [
-  blankDestination('bali', 'Bali', 'Indonesia', -8.34, 115.09, ['sea', 'culture', 'food', 'hike']),
-  blankDestination('palau', 'Palau', 'Micronesia', 7.51, 134.58, ['sea', 'hike']),
-  blankDestination('bora-bora', 'Bora Bora', 'French Polynesia', -16.5, -151.74, ['sea', 'food']),
-  blankDestination('solomon-islands', 'Solomon Islands', 'Melanesia', -9.43, 159.96, ['sea', 'hike', 'culture']),
-  blankDestination('italy', 'Italy', 'Europe', 41.87, 12.57, ['culture', 'food']),
-  blankDestination('new-zealand', 'New Zealand', 'Oceania', -41.29, 174.78, ['hike', 'sea', 'food']),
-  blankDestination('torres-del-paine', 'Torres del Paine', 'Patagonia, Chile', -50.94, -73.41, ['hike']),
-  blankDestination('australia', 'Australia', 'Oceania', -25.27, 133.78, ['sea', 'hike', 'culture', 'food']),
-  blankDestination('seychelles', 'Seychelles', 'Indian Ocean', -4.68, 55.49, ['sea', 'hike']),
-  blankDestination('tanzania', 'Tanzania', 'East Africa', -6.37, 34.89, ['hike', 'culture']),
-  blankDestination('spain', 'Spain', 'Europe', 40.46, -3.75, ['culture', 'food', 'sea']),
-  blankDestination('portugal', 'Portugal', 'Europe', 39.4, -8.22, ['culture', 'food', 'sea']),
-  blankDestination('iceland', 'Iceland', 'North Atlantic', 64.96, -19.02, ['hike', 'sea']),
-  blankDestination('ireland', 'Ireland', 'Europe', 53.14, -7.69, ['culture', 'hike']),
-  blankDestination('croatia', 'Croatia', 'Europe', 45.1, 15.2, ['sea', 'culture', 'food']),
-  blankDestination('white-cliffs-dover', 'White Cliffs of Dover', 'England, UK', 51.13, 1.31, ['hike', 'culture']),
-  blankDestination('greece', 'Greece', 'Europe', 39.07, 21.82, ['sea', 'culture', 'food']),
-  blankDestination('switzerland', 'Switzerland', 'Europe', 46.82, 8.23, ['hike', 'culture']),
-  blankDestination('norway', 'Norway', 'Europe', 60.47, 8.47, ['hike', 'sea', 'culture']),
-  blankDestination('south-india', 'South India', 'India', 12.97, 77.59, ['culture', 'food', 'hike']),
-  blankDestination('romania', 'Romania', 'Europe', 45.94, 24.97, ['culture', 'hike']),
-  blankDestination('raja-ampat', 'Raja Ampat', 'Indonesia', -0.23, 130.52, ['sea', 'hike']),
-  blankDestination('sulawesi', 'Sulawesi', 'Indonesia', -1.43, 121.45, ['sea', 'hike', 'culture']),
-  blankDestination('zanzibar', 'Zanzibar', 'Tanzania', -6.16, 39.2, ['sea', 'culture', 'food']),
-  blankDestination('belize', 'Belize', 'Central America', 17.19, -88.5, ['sea', 'hike', 'culture']),
-  blankDestination('grenada', 'Grenada', 'Caribbean', 12.12, -61.68, ['sea', 'food', 'hike']),
-  blankDestination('tahiti', 'Tahiti', 'French Polynesia', -17.65, -149.43, ['sea', 'hike', 'food'])
+  blankDestination('bali', 'Bali', 'Indonesia', -8.34, 115.09),
+  blankDestination('palau', 'Palau', 'Micronesia', 7.51, 134.58),
+  blankDestination('bora-bora', 'Bora Bora', 'French Polynesia', -16.5, -151.74),
+  blankDestination('solomon-islands', 'Solomon Islands', 'Melanesia', -9.43, 159.96),
+  blankDestination('italy', 'Italy', 'Europe', 41.87, 12.57),
+  blankDestination('new-zealand', 'New Zealand', 'Oceania', -41.29, 174.78),
+  blankDestination('torres-del-paine', 'Torres del Paine', 'Patagonia, Chile', -50.94, -73.41),
+  blankDestination('australia', 'Australia', 'Oceania', -25.27, 133.78),
+  blankDestination('seychelles', 'Seychelles', 'Indian Ocean', -4.68, 55.49),
+  blankDestination('tanzania', 'Tanzania', 'East Africa', -6.37, 34.89),
+  blankDestination('spain', 'Spain', 'Europe', 40.46, -3.75),
+  blankDestination('portugal', 'Portugal', 'Europe', 39.4, -8.22),
+  blankDestination('iceland', 'Iceland', 'North Atlantic', 64.96, -19.02),
+  blankDestination('ireland', 'Ireland', 'Europe', 53.14, -7.69),
+  blankDestination('croatia', 'Croatia', 'Europe', 45.1, 15.2),
+  blankDestination('white-cliffs-dover', 'White Cliffs of Dover', 'England, UK', 51.13, 1.31),
+  blankDestination('greece', 'Greece', 'Europe', 39.07, 21.82),
+  blankDestination('switzerland', 'Switzerland', 'Europe', 46.82, 8.23),
+  blankDestination('norway', 'Norway', 'Europe', 60.47, 8.47),
+  blankDestination('south-india', 'South India', 'India', 12.97, 77.59),
+  blankDestination('romania', 'Romania', 'Europe', 45.94, 24.97),
+  blankDestination('raja-ampat', 'Raja Ampat', 'Indonesia', -0.23, 130.52),
+  blankDestination('sulawesi', 'Sulawesi', 'Indonesia', -1.43, 121.45),
+  blankDestination('zanzibar', 'Zanzibar', 'Tanzania', -6.16, 39.2),
+  blankDestination('belize', 'Belize', 'Central America', 17.19, -88.5),
+  blankDestination('grenada', 'Grenada', 'Caribbean', 12.12, -61.68),
+  blankDestination('tahiti', 'Tahiti', 'French Polynesia', -17.65, -149.43)
 ];
 
 const STARTER = [...CORE_STARTER, ...ADDITIONAL_STARTER];
@@ -232,217 +225,16 @@ Object.entries(CLIMATE_SOURCES).forEach(([id, [label, url]]) => {
   }
 });
 
-const STARTER_CONTENT = {
-  bali: {
-    spots: ['Ubud rice terraces and village walks', 'East Bali water palaces and Sidemen valley', 'Mount Batur sunrise or a quieter volcano viewpoint', 'Snorkel or dive around Amed', 'South coast temple and sunset at Uluwatu'],
-    days: ['Day 1 · Settle into Ubud and walk the rice terraces', 'Day 2 · Sidemen valley and East Bali water palaces', 'Day 3 · Amed coast: snorkeling, diving, or a slow beach day', 'Day 4 · Move south for Uluwatu and a sunset temple visit'],
-    when: 'May to June or September. Wetter-season conditions vary by coast; check local forecasts before booking.',
-    note: 'A mix of ceremonies, food, volcanic landscapes, and reef time. Keep the plan flexible around traffic and local holidays.',
-    sourceLinks: [{ label: 'Indonesia Travel', url: 'https://www.indonesia.travel/' }]
-  },
-  palau: {
-    spots: ['Rock Islands Southern Lagoon', 'Jellyfish Lake access and current conditions', 'Blue Corner or another guided dive site', 'Milky Way lagoon boat stop', 'Babeldaob coastal and cultural drive'],
-    days: ['Day 1 · Arrive in Koror and orient around the lagoon', 'Day 2 · Boat through the Rock Islands with a swim or snorkel', 'Day 3 · Guided dive day, weather permitting', 'Day 4 · Babeldaob road trip and a quieter island afternoon'],
-    when: 'December to April is often drier, but marine conditions and access rules change; confirm with local operators.',
-    note: 'Best treated as a conservation-minded water trip: use licensed guides and check permits for sensitive sites.',
-    sourceLinks: [{ label: 'Palau Visitors Authority', url: 'https://pristineparadisepalau.com/' }]
-  },
-  'bora-bora': {
-    spots: ['Lagoon snorkeling or a guided reef excursion', 'Mount Otemanu viewpoint', 'Matira Beach', 'Vaitape market and village walk', 'Sunset from a lagoon-side picnic'],
-    days: ['Day 1 · Arrive and settle into the lagoon rhythm', 'Day 2 · Guided lagoon and reef day', 'Day 3 · Matira Beach and a Mount Otemanu viewpoint', 'Day 4 · Slow morning, village walk, and sunset on the water'],
-    when: 'May to October is generally drier; shoulder months can offer a quieter balance of weather and price.',
-    note: 'A compact lagoon destination where the best days are usually built around water conditions rather than a packed checklist.',
-    sourceLinks: [{ label: 'Tahiti Tourisme', url: 'https://www.tahititourisme.com/' }]
-  },
-  'solomon-islands': {
-    spots: ['Honiara Central Market and WWII sites', 'Bonegi Beach and nearby wrecks', 'Mbonege or another guided village experience', 'Marovo Lagoon boat or dive excursion', 'Local forest, waterfall, or island walk'],
-    days: ['Day 1 · Honiara market and orientation', 'Day 2 · WWII history and a coastal swim', 'Day 3 · Transfer or fly toward a lagoon base', 'Day 4 · Guided reef, village, or forest day'],
-    when: 'April to October is commonly considered the drier travel window, but inter-island weather can change quickly.',
-    note: 'Plan with local operators and generous transfer time; the appeal is depth and remoteness rather than speed.',
-    sourceLinks: [{ label: 'Solomon Islands Visitors Bureau', url: 'https://www.visitsolomons.com.sb/' }]
-  },
-  italy: {
-    spots: ['A historic neighborhood walk in Rome or another first base', 'A regional market and food-focused day', 'A smaller town or village outside the main cities', 'A museum, archaeological site, or church interior', 'A train journey between two distinct regions'],
-    days: ['Day 1 · Arrive and take a neighborhood-scale walk', 'Day 2 · Major cultural site with an unstructured afternoon', 'Day 3 · Market, regional meal, and a smaller town', 'Day 4 · Travel day by train and a new local rhythm'],
-    when: 'April to June or September to October usually offer a good balance; summer heat and crowds vary by region.',
-    note: 'Italy is best planned as a region-by-region trip. Choose fewer bases and leave room for meals, trains, and wandering.',
-    sourceLinks: [{ label: 'Italia.it', url: 'https://www.italia.it/en' }]
-  },
-  'new-zealand': {
-    spots: ['A Great Walk or day hike suited to the season', 'Fiordland or a South Island lake viewpoint', 'A geothermal or cultural stop in the North Island', 'A local winery, farm, or food market', 'A stargazing or dark-sky experience'],
-    days: ['Day 1 · Settle in and take a short local walk', 'Day 2 · Full-day landscape or hiking outing', 'Day 3 · Scenic drive with two intentional stops', 'Day 4 · Cultural, food, or geothermal day', 'Day 5 · Leave a weather buffer for the best outdoor plan'],
-    when: 'December to March is the warmer hiking window; April to May and October to November can be quieter and changeable.',
-    note: 'Build around weather and driving time. New Zealand rewards a slower itinerary with fewer long transfers.',
-    sourceLinks: [{ label: '100% Pure New Zealand', url: 'https://www.newzealand.com/int/' }]
-  },
-  'torres-del-paine': {
-    spots: ['A day on the W or O trekking route', 'Grey Glacier viewpoint or boat excursion', 'Los Cuernos and lake viewpoints', 'A weather-flexible valley walk', 'A quiet evening in Puerto Natales'],
-    days: ['Day 1 · Puerto Natales preparation and weather check', 'Day 2 · Enter the park and hike the first trail section', 'Day 3 · Glacier or valley day, depending on conditions', 'Day 4 · Continue the route or use a shorter weather-safe walk', 'Day 5 · Return with a generous transfer buffer'],
-    when: 'October to April is the main trekking season; wind, snow, and trail access can change quickly.',
-    note: 'Treat this as a trekking destination rather than a conventional road trip. Reserve camps, transport, and park access early.',
-    sourceLinks: [{ label: 'CONAF Torres del Paine', url: 'https://www.conaf.cl/parques/parque-nacional-torres-del-paine/' }]
-  },
-  australia: {
-    spots: ['A coastal walk or reef day', 'An Aboriginal cultural experience with a local guide', 'A national park outside the main city', 'A regional food or wine stop', 'A long-distance landscape or outback viewpoint'],
-    days: ['Day 1 · Choose a city or coast base and reset', 'Day 2 · Nature day with a guided or self-led walk', 'Day 3 · Cultural and food-focused day', 'Day 4 · Scenic transfer with one major landscape stop', 'Day 5 · Keep a weather and distance buffer'],
-    when: 'Season depends heavily on region: southern Australia is often best in spring or autumn, while the tropical north has a different dry season.',
-    note: 'Australia is a continent, not one compact itinerary. Pick a region first and keep internal travel realistic.',
-    sourceLinks: [{ label: 'Australia.com', url: 'https://www.australia.com/en' }]
-  },
-  seychelles: {
-    spots: ['Mahé coastal road and a Creole food stop', 'Praslin Vallée de Mai', 'La Digue cycle day and Anse Source d’Argent', 'A guided reef or snorkeling trip', 'A quieter beach or island viewpoint'],
-    days: ['Day 1 · Mahé orientation and a coastal swim', 'Day 2 · Praslin forest and beach', 'Day 3 · La Digue by bicycle', 'Day 4 · Guided water day or a flexible island hop'],
-    when: 'April to May and October to November are popular shoulder periods; wind and sea conditions shape ferry days.',
-    note: 'Island-hopping works best with fewer transfers and a little slack for ferries and weather.',
-    sourceLinks: [{ label: 'Seychelles Travel', url: 'https://www.seychelles.travel/en' }]
-  },
-  tanzania: {
-    spots: ['A national park safari with a licensed guide', 'Ngorongoro Conservation Area', 'A local community or cultural visit', 'A highland or lake landscape', 'A rest day before or after a safari transfer'],
-    days: ['Day 1 · Arrive and recover from the long transfer', 'Day 2 · Safari day with an experienced guide', 'Day 3 · Conservation or cultural day', 'Day 4 · Second wildlife area or highland landscape', 'Day 5 · Buffer day before onward travel'],
-    when: 'June to October is a common safari window; rains and wildlife patterns vary by park and year.',
-    note: 'Use licensed operators, respect wildlife distances, and plan rest around early starts and long transfers.',
-    sourceLinks: [{ label: 'Tanzania Tourist Board', url: 'https://www.tanzaniatourism.go.tz/' }]
-  },
-  spain: {
-    spots: ['A historic district walk', 'A regional market and tapas crawl', 'A landscape day outside the main city', 'A museum, palace, or architectural site', 'A beach or village day suited to the region'],
-    days: ['Day 1 · Neighborhood walk and first local meal', 'Day 2 · Major cultural site and an unplanned afternoon', 'Day 3 · Regional market and a smaller town', 'Day 4 · Landscape, coast, or food-focused day'],
-    when: 'April to June and September to October are often comfortable; summer heat differs significantly by region.',
-    note: 'Choose one or two regions rather than trying to cross the country quickly.',
-    sourceLinks: [{ label: 'Spain.info', url: 'https://www.spain.info/en/' }]
-  },
-  portugal: {
-    spots: ['Lisbon neighborhood and miradouro walk', 'A Douro, Alentejo, or coastal food day', 'Sintra or another cultural day trip', 'A village or Atlantic coast walk', 'A local market and bakery stop'],
-    days: ['Day 1 · Lisbon neighborhoods and viewpoints', 'Day 2 · Sintra or a slower cultural day', 'Day 3 · Market, bakery, and a regional meal', 'Day 4 · Coast or wine-country day'],
-    when: 'April to June or September to October usually balance weather and crowds; the north and south differ.',
-    note: 'Portugal works well with a few bases connected by train or short drives, not a rushed full-country loop.',
-    sourceLinks: [{ label: 'Visit Portugal', url: 'https://www.visitportugal.com/en' }]
-  },
-  iceland: {
-    spots: ['A geothermal pool or local bathing tradition', 'A waterfall and coastal landscape loop', 'A glacier, lava field, or guided outdoor day', 'A small-town bakery or harbor stop', 'A dark-sky or northern-lights opportunity in season'],
-    days: ['Day 1 · Reykjavík and a local bathing experience', 'Day 2 · South coast waterfalls and black-sand landscape', 'Day 3 · Weather-flexible glacier or lava-field outing', 'Day 4 · Quiet town, harbor, and scenic return'],
-    when: 'June to August offers long daylight; September to March offers winter atmosphere but shorter, more volatile days.',
-    note: 'Never overpack the driving plan. Wind, road closures, and daylight should decide the route each day.',
-    sourceLinks: [{ label: 'Inspired by Iceland', url: 'https://www.inspiredbyiceland.com/' }]
-  },
-  ireland: {
-    spots: ['A coastal cliff walk', 'A traditional music session', 'A small-town market or pub lunch', 'A historic house, ruin, or abbey', 'A scenic drive with time for short walks'],
-    days: ['Day 1 · Arrive and walk the nearest town', 'Day 2 · Coastal landscape and a local meal', 'Day 3 · History, music, and a flexible afternoon', 'Day 4 · Scenic drive with two short walks'],
-    when: 'May to September has the longest days; shoulder months can be quieter but wetter and windier.',
-    note: 'Leave extra time for narrow roads and weather. The best days often come from unplanned village stops.',
-    sourceLinks: [{ label: 'Ireland.com', url: 'https://www.ireland.com/en-us/' }]
-  },
-  croatia: {
-    spots: ['A historic coastal town walk', 'A national park waterfall or lake day', 'An island ferry day', 'A local seafood or market meal', 'A quieter inland village'],
-    days: ['Day 1 · Coastal old town and harbor walk', 'Day 2 · National park or island day', 'Day 3 · Market, swim, and slower afternoon', 'Day 4 · Inland village or second island'],
-    when: 'May, June, September, and early October are often easier than peak July and August.',
-    note: 'Use fewer island transfers and let ferry schedules shape the itinerary.',
-    sourceLinks: [{ label: 'Croatia.hr', url: 'https://croatia.hr/en-gb' }]
-  },
-  'white-cliffs-dover': {
-    spots: ['White Cliffs of Dover coastal walk', 'Dover Castle', 'South Foreland Lighthouse area', 'A harbor and maritime history walk', 'A nearby village or garden'],
-    days: ['Day 1 · Dover Castle and the harbor', 'Day 2 · Cliffs and South Foreland walk', 'Day 3 · Nearby coast or garden, weather permitting'],
-    when: 'April to October offers longer walking days; cliff paths can be windy and muddy outside summer.',
-    note: 'Stay on marked paths and keep well back from the cliff edge; conditions can change quickly.',
-    sourceLinks: [{ label: 'National Trust', url: 'https://www.nationaltrust.org.uk/visit/kent/white-cliffs-of-dover' }]
-  },
-  greece: {
-    spots: ['A historic site or archaeological museum', 'A village walk away from the busiest port', 'A swim or boat day', 'A local taverna and market meal', 'A mainland or island landscape hike'],
-    days: ['Day 1 · Historic center and first taverna meal', 'Day 2 · Archaeology or museum morning', 'Day 3 · Swim, boat, or village day', 'Day 4 · Hike or slower inland route'],
-    when: 'May to June and September to October are often more comfortable than peak summer; island weather varies.',
-    note: 'Choose a small geographic cluster. Ferry schedules and heat make ambitious island-hopping tiring.',
-    sourceLinks: [{ label: 'Visit Greece', url: 'https://visitgreece.gr/' }]
-  },
-  switzerland: {
-    spots: ['A mountain train or cable-car viewpoint', 'A lakefront walk', 'A marked alpine hike suited to conditions', 'A village bakery or market', 'A museum or design-focused city day'],
-    days: ['Day 1 · Lake or city orientation', 'Day 2 · Mountain viewpoint and short hike', 'Day 3 · Village, rail journey, and local meal', 'Day 4 · Weather-flexible alpine day'],
-    when: 'June to September is the main high-alpine hiking season; lower valleys work well in spring and autumn.',
-    note: 'Rail travel makes a multi-base trip practical, but mountain conditions still determine the day.',
-    sourceLinks: [{ label: 'MySwitzerland', url: 'https://www.myswitzerland.com/en/' }]
-  },
-  norway: {
-    spots: ['A fjord viewpoint or boat journey', 'A marked hike matched to conditions', 'A small harbor and local seafood stop', 'A scenic rail journey', 'A museum or cultural day in a city'],
-    days: ['Day 1 · Harbor or city orientation', 'Day 2 · Fjord or coastal boat day', 'Day 3 · Hike with a weather-safe alternative', 'Day 4 · Scenic rail or road transfer'],
-    when: 'June to August offers long daylight; May and September can be quieter with more variable conditions.',
-    note: 'Distances look short on a map but travel slowly. Keep one flexible day for weather.',
-    sourceLinks: [{ label: 'Visit Norway', url: 'https://www.visitnorway.com/' }]
-  },
-  'south-india': {
-    spots: ['A South Indian market and breakfast walk', 'A temple or heritage site with local guidance', 'Backwater or coastal boat time', 'A hill-station or tea landscape', 'A regional cooking experience'],
-    days: ['Day 1 · Market, breakfast, and neighborhood walk', 'Day 2 · Temple or heritage day', 'Day 3 · Coast or backwater transfer', 'Day 4 · Hills, tea, or food-focused day'],
-    when: 'November to February is often more comfortable for broad regional travel; monsoon timing differs by coast.',
-    note: 'South India is a large region. Pick a state or corridor first so the itinerary stays humane.',
-    sourceLinks: [{ label: 'Incredible India', url: 'https://www.incredibleindia.gov.in/en' }]
-  },
-  romania: {
-    spots: ['A historic Bucharest or regional city walk', 'A fortified church or medieval town', 'Carpathian foothill hike', 'A market and regional meal', 'A castle or folklore-focused day'],
-    days: ['Day 1 · City neighborhood and market', 'Day 2 · Medieval town or fortified church', 'Day 3 · Carpathian landscape day', 'Day 4 · Castle, village, and a slower return'],
-    when: 'May to October is generally easiest for hiking and road travel; winter conditions vary in the mountains.',
-    note: 'A good fit for a mixed culture-and-landscape trip with a few bases rather than a fast loop.',
-    sourceLinks: [{ label: 'Romania Travel', url: 'https://romania.travel/' }]
-  },
-  'raja-ampat': {
-    spots: ['A guided lagoon and karst island boat day', 'A reef snorkeling or dive site', 'A hill viewpoint over the islands', 'A local village visit with permission', 'A quiet beach or mangrove paddle'],
-    days: ['Day 1 · Arrive and settle into the island base', 'Day 2 · Guided reef and lagoon day', 'Day 3 · Viewpoint, village, or mangrove excursion', 'Day 4 · Weather-flexible water day'],
-    when: 'October to April is a commonly used marine travel window, but sea conditions and local access vary.',
-    note: 'Use local guides and conservation-minded operators. Transfers are part of the trip, not a footnote.',
-    sourceLinks: [{ label: 'Indonesia Travel', url: 'https://www.indonesia.travel/' }]
-  },
-  sulawesi: {
-    spots: ['A highland or volcanic landscape', 'A reef or island snorkeling day', 'A local market and regional meal', 'A cultural site with local guidance', 'A forest or waterfall walk'],
-    days: ['Day 1 · Market and city orientation', 'Day 2 · Highland or volcanic landscape', 'Day 3 · Reef or island day', 'Day 4 · Cultural or forest excursion'],
-    when: 'Dry-season timing differs by coast; May to October is a useful starting point for many routes, not a guarantee.',
-    note: 'Choose one region of Sulawesi. Flights and road transfers can make a whole-island plan too ambitious.',
-    sourceLinks: [{ label: 'Indonesia Travel', url: 'https://www.indonesia.travel/' }]
-  },
-  zanzibar: {
-    spots: ['Stone Town heritage walk', 'A spice or food-focused local tour', 'A reef or dhow excursion', 'A quieter east-coast beach', 'A village or conservation visit'],
-    days: ['Day 1 · Stone Town and harbor walk', 'Day 2 · Food, spice, and history', 'Day 3 · Transfer to the coast and a swim', 'Day 4 · Reef, dhow, or conservation day'],
-    when: 'June to October is a common dry-season window; January to February can also be warm and relatively dry.',
-    note: 'Pair historic Stone Town with unhurried coast time, and choose responsible marine operators.',
-    sourceLinks: [{ label: 'Zanzibar Commission for Tourism', url: 'https://zanzibartourism.go.tz/' }]
-  },
-  belize: {
-    spots: ['Barrier reef snorkeling or diving', 'A Maya archaeological site', 'A jungle or cave day with a licensed guide', 'A local food and market stop', 'A low-key island or coastal afternoon'],
-    days: ['Day 1 · Belize City transfer and settle by the coast', 'Day 2 · Reef day with a licensed operator', 'Day 3 · Jungle, cave, or Maya site', 'Day 4 · Flexible island or food day'],
-    when: 'December to April is the popular drier season; early summer can be quieter but wetter.',
-    note: 'Belize combines reef and jungle well, but transfers deserve more time than the map suggests.',
-    sourceLinks: [{ label: 'Travel Belize', url: 'https://www.travelbelize.org/' }]
-  },
-  grenada: {
-    spots: ['Grand Anse and a quieter south-coast swim', 'St. George’s harbor and market', 'A spice or chocolate experience', 'A waterfall or rainforest walk', 'A guided reef or sailing day'],
-    days: ['Day 1 · St. George’s and harbor orientation', 'Day 2 · Spice, chocolate, and inland landscape', 'Day 3 · Reef or sailing day', 'Day 4 · Waterfall and a slower beach afternoon'],
-    when: 'December to April is generally the drier season; late summer and autumn can be wetter.',
-    note: 'A compact island for combining food, rainforest, and water without rushing between bases.',
-    sourceLinks: [{ label: 'Pure Grenada', url: 'https://www.puregrenada.com/' }]
-  },
-  tahiti: {
-    spots: ['Papeete market and waterfront', 'A west-coast beach or lagoon day', 'A guided inland valley or waterfall excursion', 'A cultural or botanical stop', 'A ferry or flight connection to a neighboring island'],
-    days: ['Day 1 · Papeete market and waterfront', 'Day 2 · West-coast lagoon and beach day', 'Day 3 · Guided inland landscape', 'Day 4 · Culture, food, or neighboring-island connection'],
-    when: 'May to October is generally drier and cooler; shoulder months can be a good compromise.',
-    note: 'Tahiti works as both a destination and a gateway. Keep transfers light and use local guides inland.',
-    sourceLinks: [{ label: 'Tahiti Tourisme', url: 'https://www.tahititourisme.com/' }]
-  }
-};
-
-Object.entries(STARTER_CONTENT).forEach(([id, content]) => {
-  const destination = ADDITIONAL_STARTER.find((item) => item.id === id);
-  if (destination) Object.assign(destination, content);
-});
-
 const seasonalDefaults = (destination) => {
   const southern = destination.lat < -8;
   const tropical = Math.abs(destination.lat) < 23.5;
   if (tropical) return {
     tiers: 'LLMMPPLLLMML',
-    wx: southern ? 'GGGGOORRRROG' : 'RRGGOOGGGGOR',
-    when: 'May to October is a useful starting window, but rainfall and marine conditions vary by coast and island.'
+    wx: southern ? 'GGGGOORRRROG' : 'RRGGOOGGGGOR'
   };
   return {
     tiers: southern ? 'LLMMPPLLLMML' : 'LLMMPPLLLMML',
-    wx: southern ? 'GGGGOORRRROG' : 'RRGGOOGGGGOR',
-    when: southern
-      ? 'October to April is often the warmer travel window; check local weather and access conditions for the region.'
-      : 'April to June or September to October often balance comfortable weather and lower crowds; check local conditions.'
+    wx: southern ? 'GGGGOORRRROG' : 'RRGGOOGGGGOR'
   };
 };
 
@@ -450,7 +242,6 @@ ADDITIONAL_STARTER.forEach((destination) => {
   const defaults = seasonalDefaults(destination);
   destination.tiers ||= defaults.tiers;
   destination.wx ||= defaults.wx;
-  destination.when ||= defaults.when;
 });
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -653,7 +444,7 @@ function App() {
     if (existing) { setSelectedId(existing.id); setMobileSection('trip'); setAddOpen(false); return; }
     const flightLink = { label: 'Google Flights search (live fares not shown)', url: `https://www.google.com/travel/flights?q=${encodeURIComponent(`flights to ${name}`)}` };
     const geocodeLink = { label: 'OpenStreetMap place result', url: selectedGeocode ? `https://www.openstreetmap.org/?mlat=${selectedGeocode.lat}&mlon=${selectedGeocode.lon}#map=12/${selectedGeocode.lat}/${selectedGeocode.lon}` : 'https://www.openstreetmap.org/' };
-    const next = normalized(known ? { ...clone({ ...known, id: known.id }), sourceLinks: [...(known.sourceLinks || []), flightLink] } : { id: `p${Date.now().toString(36)}`, name, region: addForm.region.trim(), type, lat, lon, status: 'dreaming', tags: type === 'road' ? ['road'] : [], spots: [], days: [], route: type === 'road' ? [[lat, lon]] : [], note: 'Starter research is not available for this place yet. Add sources and planning notes as you research it.', sourceLinks: [geocodeLink, flightLink], sourceGuidance: { summary: 'Place identity and coordinates were selected from OpenStreetMap. Climate enrichment is being fetched from Open-Meteo when available.', caveat: 'No itinerary or destination claims were invented for this place.', url: weatherSource(lat, lon), sourceLabel: 'Open-Meteo weather source', sourceNote: 'Coordinate-based weather source; current conditions are not a travel forecast or fare estimate.' } });
+    const next = normalized(known ? clone(known) : { id: `p${Date.now().toString(36)}`, name, region: addForm.region.trim(), type, lat, lon, status: 'dreaming', tags: [], spots: [], days: [], route: [], note: '', sourceLinks: [geocodeLink, flightLink], sourceGuidance: { summary: 'Place identity and coordinates were selected from OpenStreetMap. Climate enrichment is being fetched from Open-Meteo when available.', caveat: 'No itinerary or destination claims were invented for this place.', url: weatherSource(lat, lon), sourceLabel: 'Open-Meteo weather source', sourceNote: 'Coordinate-based weather source; current conditions are not a travel forecast or fare estimate.' } });
     setDestinations((items) => [...items, next]); setSelectedId(next.id); setMobileSection('trip'); setAddOpen(false);
     setAddForm({ name: '', region: '', type: 'place', lat: '', lon: '', suggestionId: '' });
     setCoordinateErrors({});
@@ -706,7 +497,7 @@ function App() {
       <strong>Both copies changed since their last sync.</strong><p>Choose the version to keep. Before replacing either copy, the other is saved in a local conflict backup on this device.</p>
       <div className="cloud-conflict-actions"><button className="btn sm" type="button" onClick={() => void accountState.resolveConflict('merge')}>Merge destinations</button><button className="btn ghost sm" type="button" onClick={() => void accountState.resolveConflict('local')}>Keep this device</button><button className="btn ghost sm" type="button" onClick={() => void accountState.resolveConflict('cloud')}>Use cloud copy</button></div>
     </div>}
-    <section aria-label="World map"><div className="plate"><MapView destinations={destinations} selectedId={selectedId} onSelect={setSelectedId} /></div><div className="map-actions"><button className="btn sm" onClick={() => { setAddOpen(true); setCoordinateErrors({}); }}>＋ Add destination or trip</button></div>{addOpen && <form className="draft" onSubmit={createDraft}><label className="name-field">Name<input value={addForm.name} required autoFocus onKeyDown={onNameKeyDown} onChange={(e) => { setAddForm((form) => ({ ...form, name: e.target.value, suggestionId: '' })); setSelectedGeocode(null); setSuggestionIndex(-1); }} autoComplete="off" aria-controls="destination-suggestions" aria-activedescendant={suggestionIndex >= 0 ? `suggestion-${suggestions[suggestionIndex].item.place_id || suggestions[suggestionIndex].item.id}` : undefined} />{(suggestions.length > 0 || geocodeLoading || geocodeError) && <div className="suggestions" id="destination-suggestions" role="listbox" aria-label="OpenStreetMap and local destination suggestions">{geocodeLoading && <p className="suggestion-status">Searching OpenStreetMap…</p>}{geocodeError && <p className="suggestion-status error">{geocodeError}</p>}{suggestions.map((entry, index) => { const item = entry.item; const isGeocode = entry.kind === 'geocode'; const id = isGeocode ? item.place_id : item.id; return <button type="button" role="option" id={`suggestion-${id}`} aria-selected={index === suggestionIndex} className={index === suggestionIndex ? 'active' : ''} key={`${entry.kind}-${id}`} onMouseDown={(event) => event.preventDefault()} onClick={() => isGeocode ? chooseGeocode(item) : chooseSuggestion(item)}><strong>{isGeocode ? geocodeLabel(item) : item.name}</strong><span>{isGeocode ? `${geocodeRegion(item)} · OpenStreetMap` : `${item.region} · ${destinations.some((destination) => destination.id === item.id) ? 'Already in notebook — open its complete card' : 'Sourced starter data available'}`}</span></button>; })}<p className="suggestion-attribution">Search by OpenStreetMap Nominatim · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p></div>}{addForm.suggestionId && <small className="suggestion-note">Known destination selected. Add will open its complete sourced card instead of creating a duplicate.</small>}{selectedGeocode && <small className="suggestion-note">Coordinates selected from OpenStreetMap. Open-Meteo weather enrichment will run after adding.</small>}</label><label>Region<input value={addForm.region} onChange={(e) => setAddForm((form) => ({ ...form, region: e.target.value }))} /></label><label>Type<select value={addForm.type} onChange={(e) => setAddForm((form) => ({ ...form, type: e.target.value }))}><option value="place">Place</option><option value="road">Road trip</option></select></label><label>Latitude<input value={addForm.lat} onChange={(e) => { setAddForm((form) => ({ ...form, lat: e.target.value })); setCoordinateErrors((errors) => ({ ...errors, lat: '' })); }} type="number" step="any" min="-90" max="90" inputMode="decimal" aria-invalid={Boolean(coordinateErrors.lat)} aria-describedby={coordinateErrors.lat ? 'latitude-error' : undefined} />{coordinateErrors.lat && <small className="field-error" id="latitude-error">{coordinateErrors.lat}</small>}</label><label>Longitude<input value={addForm.lon} onChange={(e) => { setAddForm((form) => ({ ...form, lon: e.target.value })); setCoordinateErrors((errors) => ({ ...errors, lon: '' })); }} type="number" step="any" min="-180" max="180" inputMode="decimal" aria-invalid={Boolean(coordinateErrors.lon)} aria-describedby={coordinateErrors.lon ? 'longitude-error' : undefined} />{coordinateErrors.lon && <small className="field-error" id="longitude-error">{coordinateErrors.lon}</small>}</label><button className="btn sm" type="submit">{addForm.suggestionId && destinations.some((destination) => destination.id === addForm.suggestionId) ? 'Open destination card' : 'Add to notebook'}</button><button type="button" className="btn ghost sm" onClick={() => setAddOpen(false)}>Cancel</button></form>}</section>
+    <section aria-label="World map"><div className="plate"><MapView destinations={destinations} selectedId={selectedId} onSelect={setSelectedId} /></div><div className="map-actions"><button className="btn sm" onClick={() => { setAddOpen(true); setCoordinateErrors({}); }}>＋ Add destination or trip</button></div>{addOpen && <form className="draft" onSubmit={createDraft}><label className="name-field">Name<input value={addForm.name} required autoFocus onKeyDown={onNameKeyDown} onChange={(e) => { setAddForm((form) => ({ ...form, name: e.target.value, suggestionId: '' })); setSelectedGeocode(null); setSuggestionIndex(-1); }} autoComplete="off" aria-controls="destination-suggestions" aria-activedescendant={suggestionIndex >= 0 ? `suggestion-${suggestions[suggestionIndex].item.place_id || suggestions[suggestionIndex].item.id}` : undefined} />{(suggestions.length > 0 || geocodeLoading || geocodeError) && <div className="suggestions" id="destination-suggestions" role="listbox" aria-label="OpenStreetMap and local destination suggestions">{geocodeLoading && <p className="suggestion-status">Searching OpenStreetMap…</p>}{geocodeError && <p className="suggestion-status error">{geocodeError}</p>}{suggestions.map((entry, index) => { const item = entry.item; const isGeocode = entry.kind === 'geocode'; const id = isGeocode ? item.place_id : item.id; const isInNotebook = destinations.some((destination) => destination.id === item.id); return <button type="button" role="option" id={`suggestion-${id}`} aria-selected={index === suggestionIndex} className={index === suggestionIndex ? 'active' : ''} key={`${entry.kind}-${id}`} onMouseDown={(event) => event.preventDefault()} onClick={() => isGeocode ? chooseGeocode(item) : chooseSuggestion(item)}><strong>{isGeocode ? geocodeLabel(item) : item.name}</strong><span>{isGeocode ? `${geocodeRegion(item)} · OpenStreetMap` : `${item.region}${isInNotebook ? ' · Already in notebook — open its complete card' : ''}`}</span></button>; })}<p className="suggestion-attribution">Search by OpenStreetMap Nominatim · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p></div>}{selectedGeocode && <small className="suggestion-note">Coordinates selected from OpenStreetMap. Open-Meteo weather enrichment will run after adding.</small>}</label><label>Region<input value={addForm.region} onChange={(e) => setAddForm((form) => ({ ...form, region: e.target.value }))} /></label><label>Type<select value={addForm.type} onChange={(e) => setAddForm((form) => ({ ...form, type: e.target.value }))}><option value="place">Place</option><option value="road">Road trip</option></select></label><label>Latitude<input value={addForm.lat} onChange={(e) => { setAddForm((form) => ({ ...form, lat: e.target.value })); setCoordinateErrors((errors) => ({ ...errors, lat: '' })); }} type="number" step="any" min="-90" max="90" inputMode="decimal" aria-invalid={Boolean(coordinateErrors.lat)} aria-describedby={coordinateErrors.lat ? 'latitude-error' : undefined} />{coordinateErrors.lat && <small className="field-error" id="latitude-error">{coordinateErrors.lat}</small>}</label><label>Longitude<input value={addForm.lon} onChange={(e) => { setAddForm((form) => ({ ...form, lon: e.target.value })); setCoordinateErrors((errors) => ({ ...errors, lon: '' })); }} type="number" step="any" min="-180" max="180" inputMode="decimal" aria-invalid={Boolean(coordinateErrors.lon)} aria-describedby={coordinateErrors.lon ? 'longitude-error' : undefined} />{coordinateErrors.lon && <small className="field-error" id="longitude-error">{coordinateErrors.lon}</small>}</label><button className="btn sm" type="submit">{addForm.suggestionId && destinations.some((destination) => destination.id === addForm.suggestionId) ? 'Open destination card' : 'Add to notebook'}</button><button type="button" className="btn ghost sm" onClick={() => setAddOpen(false)}>Cancel</button></form>}</section>
     <div className={`grid ${selected ? 'has-selection' : ''}`}><nav className="index"><div className="index-heading"><h2>Places index</h2><button className="btn ghost sm filter-toggle" type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>Filters</button></div>{filtersOpen && <div className="filter-panel"><p className="flabel">Status</p><div className="chips">{[['all','All'],...STATUSES].map(([key,label]) => <button key={key} className="chip" aria-pressed={statusFilter === key} onClick={() => setStatusFilter(key)}>{key !== 'all' && <span className="dotc" style={{ '--c': `var(--${key})` }} />}{label} {key === 'all' ? destinations.length : destinations.filter((d) => d.status === key).length}</button>)}</div><p className="flabel">Type</p><div className="chips">{[['all','All types'],...MOODS].map(([key,label]) => <button key={key} className="chip" aria-pressed={moodFilter === key} onClick={() => setMoodFilter(key)}>{label} {key === 'all' ? destinations.length : destinations.filter((d) => d.tags.includes(key)).length}</button>)}</div></div>}<div className="index-list"><ul className="rows">{filtered.length ? filtered.map((d) => <li key={d.id}><button className="row" aria-current={d.id === selectedId} onClick={() => setSelectedId(d.id)}><span className="dotc" style={{ '--c': `var(--${d.status})` }} /><span><span className="nm">{d.name}</span><span className="rg">{d.region}{d.type === 'road' ? ' · road trip' : ''}</span></span><span className="pr">{d.spots.filter((s) => s.done).length}/{d.spots.length}</span></button></li>) : <li className="none">Nothing matches these filters.</li>}</ul></div></nav>
       <main className="page">{selected ? <Destination d={selected} onField={changeField} onSpot={updateSelected} onAddSpot={addSpot} onAddDay={addDay} onCycle={cycleMonth} onRemove={removeSelected} /> : <p className="empty">No places yet. Use Add destination or trip to create your first one.</p>}</main>
     </div>

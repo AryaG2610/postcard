@@ -3,7 +3,23 @@ import assert from 'node:assert/strict';
 import { loadNotebookDestinations, readNotebookForUser, removeLegacyPhotoData, withoutPhotoData, writeNotebookForUser } from './notebook.js';
 import { planNotebookSync } from './reconcile.js';
 
-const starter = [{ id: 'starter', name: 'Starter place', spots: ['A suggestion'] }];
+const starter = [{
+  id: 'starter',
+  name: 'Starter place',
+  tags: [],
+  spots: [],
+  days: [],
+  food: [],
+  route: [],
+  routeNames: [],
+  tiers: 'LLMMPPLLLMML',
+  wx: 'RRGGOOGGGGOR',
+  when: '',
+  note: '',
+  sourceLinks: [],
+  sourceGuidance: { summary: 'Sourced seasonal guidance' },
+  seasonProfile: { monthLevelSupported: false }
+}];
 const normalize = (item) => ({ ...item, spots: item.spots || [], days: item.days || [] });
 
 test('a fresh installation starts empty and creates an empty new-account notebook', () => {
@@ -96,16 +112,61 @@ test('a cache written during account selection does not mask a missing pre-sync 
   );
 });
 
-test('stored starter data remains available and retains existing catalog enrichment', () => {
+test('starter cards stay blank while retaining intentional seasonal metadata', () => {
   const local = loadNotebookDestinations(
-    [{ id: 'starter', name: 'Starter place', spots: [] }],
+    [{ id: 'starter', name: 'Starter place' }],
     starter,
     normalize
   );
 
   assert.equal(local.length, 1);
   assert.equal(local[0].name, 'Starter place');
-  assert.deepEqual(local[0].spots, ['A suggestion']);
+  assert.deepEqual(local[0].tags, []);
+  assert.deepEqual(local[0].spots, []);
+  assert.deepEqual(local[0].days, []);
+  assert.deepEqual(local[0].food, []);
+  assert.deepEqual(local[0].route, []);
+  assert.deepEqual(local[0].routeNames, []);
+  assert.equal(local[0].when, '');
+  assert.equal(local[0].note, '');
+  assert.deepEqual(local[0].sourceLinks, []);
+  assert.equal(local[0].tiers, 'LLMMPPLLLMML');
+  assert.equal(local[0].wx, 'RRGGOOGGGGOR');
+  assert.deepEqual(local[0].sourceGuidance, { summary: 'Sourced seasonal guidance' });
+  assert.deepEqual(local[0].seasonProfile, { monthLevelSupported: false });
+});
+
+test('loading an existing saved card preserves its content and does not rewrite storage', () => {
+  const saved = [{
+    id: 'starter',
+    name: 'My saved place',
+    tags: ['food'],
+    spots: ['My saved spot'],
+    days: ['My saved itinerary'],
+    food: [],
+    route: [],
+    routeNames: [],
+    tiers: 'M'.repeat(12),
+    wx: 'G'.repeat(12),
+    when: 'My seasonal note',
+    note: 'My personal note',
+    sourceGuidance: { version: 2, summary: 'My saved guidance' },
+    seasonProfile: { monthLevelSupported: true, pricePattern: 'M'.repeat(12) },
+    sourceLinks: [{ label: 'My source', url: 'https://example.com' }]
+  }];
+  const values = new Map([
+    ['off-the-postcard-v2-user-user-a', JSON.stringify({ dests: saved })]
+  ]);
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const rawBeforeLoad = values.get('off-the-postcard-v2-user-user-a');
+
+  const loaded = readNotebookForUser('user-a', starter, normalize, storage);
+
+  assert.deepEqual(loaded.destinations, saved);
+  assert.equal(values.get('off-the-postcard-v2-user-user-a'), rawBeforeLoad);
 });
 
 test('legacy photos are removed while retaining destinations and all non-photo notebook data', () => {
