@@ -185,4 +185,3 @@
   .profile-dialog{width:100%;max-height:min(90dvh,780px);align-self:end;padding:20px 16px max(20px,env(safe-area-inset-bottom));border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.24)}
   .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(min-width:681px){.stamp{width:248px;height:248px}}
