@@ -4,6 +4,7 @@ import { ComposableMap, Geographies, Geography, Line, Marker, ZoomableGroup } fr
 import worldMap from 'world-atlas/land-110m.json';
 import SupabaseSync from './sync/SupabaseSync.jsx';
 import { shouldNavigateToTripFromClick, updateDestination } from './mobileInteractions.js';
+import { summarizeNotebook } from './profile.js';
 import { readNotebookForUser, removeLegacyPhotoData, writeNotebookForUser } from './sync/notebook.js';
 import './styles.css';
 
@@ -318,6 +319,9 @@ function App() {
   destinationsRef.current = destinations;
   const [cloudReady, setCloudReady] = useState(false);
   const [accountState, setAccountState] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileTriggerRef = useRef(null);
+  const profileCloseRef = useRef(null);
   const [mobileSection, setMobileSection] = useState('map');
   const [selectedId, setSelectedId] = useState(() => destinations[0]?.id || null);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -334,6 +338,7 @@ function App() {
   const geocodeAbort = useRef(null);
   const [theme, setTheme] = useState(() => localStorage.getItem('off-the-postcard-theme') || 'light');
   const selected = destinations.find((d) => d.id === selectedId);
+  const tripStats = useMemo(() => summarizeNotebook(destinations), [destinations]);
 
   useEffect(() => {
     const snapshot = JSON.stringify(destinations);
@@ -345,6 +350,37 @@ function App() {
     removeLegacyPhotoData().catch((error) => console.error('Could not remove legacy local photo data.', error));
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('off-the-postcard-theme', theme); }, [theme]);
+  useEffect(() => {
+    if (!profileOpen) return undefined;
+    profileCloseRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setProfileOpen(false);
+      } else if (event.key === 'Tab') {
+        const focusable = Array.from(document.querySelectorAll('.profile-dialog button:not(:disabled)'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      profileTriggerRef.current?.focus();
+    };
+  }, [profileOpen]);
+  const openProfile = (event) => {
+    profileTriggerRef.current = event.currentTarget;
+    setProfileOpen(true);
+  };
   const selectNotebookOwner = (userId) => {
     const selectedNotebook = readNotebookForUser(userId, STARTER, normalized);
     notebookOwner.current = userId;
@@ -487,9 +523,14 @@ function App() {
     <header className="mast">
       <div><p className="kicker">Field notebook for slow travel</p><h1>Postcard</h1><p className="thesis">Places I want to understand, not just visit.</p></div>
       <div className="mast-actions">
-        <button className="btn ghost sm" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light paper' : 'Dark paper'}</button>
         <div className="stamp" aria-label={`${taken} of ${destinations.length} trips taken`}><span className="stamp-n">{taken}<i>/{destinations.length}</i></span><span className="stamp-l">trips taken</span></div>
-        <div className="account-toolbar">{accountState?.statusLabel && <span className={`sync-indicator ${accountState.status || 'checking'}`} role="status"><span className="sync-dot" />{accountState.statusLabel}</span>}<button className="btn ghost sm" type="button" aria-label={`Sign out ${accountState?.email || ''}`} disabled={accountState?.busy} onClick={() => void accountState?.signOut?.()}>Sign out</button></div>
+        <div className="account-toolbar">
+          {accountState?.statusLabel && <span className={`sync-indicator ${accountState.status || 'checking'}`} role="status"><span className="sync-dot" />{accountState.statusLabel}</span>}
+          <button className="btn ghost sm profile-trigger" type="button" aria-label="Profile" aria-haspopup="dialog" onClick={openProfile}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6" /></svg>
+            <span className="profile-trigger-label">Profile</span>
+          </button>
+        </div>
       </div>
     </header>
     {accountState?.message && <p className={`account-message ${accountState.messageKind}`} role={accountState.messageKind === 'error' || accountState.messageKind === 'conflict' ? 'alert' : 'status'}>{accountState.message}</p>}
@@ -505,7 +546,45 @@ function App() {
       <button type="button" aria-pressed={mobileSection === 'map'} onClick={() => setMobileSection('map')}>Map</button>
       <button type="button" aria-pressed={mobileSection === 'places'} onClick={() => setMobileSection('places')}>Places</button>
       <button type="button" aria-pressed={mobileSection === 'trip'} disabled={!selected} onClick={() => setMobileSection('trip')}>Trip details</button>
+      <button type="button" aria-pressed={profileOpen} aria-haspopup="dialog" onClick={(event) => profileOpen ? setProfileOpen(false) : openProfile(event)}>Profile</button>
     </nav>
+    {profileOpen && <div className="profile-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setProfileOpen(false); }}>
+      <section className="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-title" tabIndex="-1">
+        <header className="profile-heading">
+          <div><p className="eyebrow">Your field notebook</p><h2 id="profile-title">Profile</h2></div>
+          <button ref={profileCloseRef} className="profile-close" type="button" aria-label="Close profile" onClick={() => setProfileOpen(false)}>×</button>
+        </header>
+        <section className="profile-section" aria-labelledby="profile-account-heading">
+          <h3 id="profile-account-heading">Account information</h3>
+          <dl className="profile-account">
+            <div><dt>Signed in as</dt><dd>{accountState?.email || 'Email unavailable'}</dd></div>
+            <div><dt>Notebook sync</dt><dd>{accountState?.statusLabel || (accountState?.status === 'success' ? 'Up to date' : 'Ready')}</dd></div>
+          </dl>
+          <button className="btn ghost sm" type="button" disabled={accountState?.busy} onClick={() => void accountState?.signOut?.()}>Sign out</button>
+        </section>
+        <section className="profile-section" aria-labelledby="profile-stats-heading">
+          <h3 id="profile-stats-heading">Personal trip stats</h3>
+          <p className="profile-note">Based on the destinations saved in this notebook.</p>
+          <div className="profile-stats">
+            <div><strong>{tripStats.destinationCount}</strong><span>Destinations</span></div>
+            <div><strong>{tripStats.visitedCount}</strong><span>Been there</span></div>
+            <div><strong>{tripStats.bookedCount}</strong><span>Booked</span></div>
+            <div><strong>{tripStats.planningCount}</strong><span>Planning</span></div>
+            <div><strong>{tripStats.dreamingCount}</strong><span>Dreaming</span></div>
+            <div><strong>{tripStats.roadTripCount}</strong><span>Road trips</span></div>
+          </div>
+          <p className="profile-note">{tripStats.completedStopCount} of {tripStats.stopCount} saved stops checked off · {tripStats.itineraryDayCount} itinerary days</p>
+        </section>
+        <section className="profile-section" aria-labelledby="profile-theme-heading">
+          <h3 id="profile-theme-heading">Appearance</h3>
+          <fieldset className="profile-themes">
+            <legend>Choose a theme</legend>
+            <button type="button" className="profile-theme-choice" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}><span className="theme-swatch light" aria-hidden="true" />Light mode</button>
+            <button type="button" className="profile-theme-choice" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}><span className="theme-swatch dark" aria-hidden="true" />Dark mode</button>
+          </fieldset>
+        </section>
+      </section>
+    </div>}
     </>}
   </div>;
 }
